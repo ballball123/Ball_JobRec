@@ -244,16 +244,16 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-medium text-zinc-400">Time 工作時間</label>
-            <button type="button" onclick="setFieldValue('fieldTime', '')" class="text-[11px] text-zinc-500 hover:text-zinc-300">留空</button>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="openTimePresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+                管理預設時間
+              </button>
+              <button type="button" onclick="setFieldValue('fieldTime', '')" class="text-[11px] text-zinc-500 hover:text-zinc-300">留空</button>
+            </div>
           </div>
           <input type="text" id="fieldTime" placeholder="例如：9:00-12:00 或 Overnight (可留空)" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
-          <div class="flex flex-wrap gap-1.5 mt-2">
-            <button type="button" onclick="setFieldValue('fieldTime', '9:00-12:00')" class="chip-btn">9:00-12:00</button>
-            <button type="button" onclick="setFieldValue('fieldTime', '9:00-16:00')" class="chip-btn">9:00-16:00</button>
-            <button type="button" onclick="setFieldValue('fieldTime', '9:00-18:00')" class="chip-btn">9:00-18:00</button>
-            <button type="button" onclick="setFieldValue('fieldTime', '12:00-19:00')" class="chip-btn">12:00-19:00</button>
-            <button type="button" onclick="setFieldValue('fieldTime', '10:00-5:00pm')" class="chip-btn">10:00-5:00pm</button>
-            <button type="button" onclick="setFieldValue('fieldTime', 'Overnight')" class="chip-btn">Overnight</button>
+          <div class="flex flex-wrap gap-1.5 mt-2" id="formTimeChips">
+            <!-- Dynamically rendered from customizable time presets -->
           </div>
         </div>
 
@@ -833,14 +833,53 @@
     </div>
   </div>
 
-  <!-- Custom Confirm Modal (No browser confirm/alert) -->
-  <div id="confirmModal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-brand-card border border-brand-border rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
-      <h4 class="text-sm font-bold text-zinc-100" id="confirmTitle">確認操作</h4>
-      <p class="text-xs text-zinc-400 leading-relaxed" id="confirmMessage">確定要執行此操作嗎？</p>
+  <!-- TIME PRESET MANAGER MODAL (自訂預設工作時間) -->
+  <div id="timePresetManagerModal" class="fixed inset-0 z-[55] hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-md max-h-[85vh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl safe-bottom">
+      <div class="px-5 py-4 border-b border-brand-border flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-zinc-100">自訂預設工作時間</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">新增、修改或刪除常用工作時段快捷鍵</p>
+        </div>
+        <button onclick="closeTimePresetManager()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">完成</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <div class="flex items-center gap-2">
+          <input type="text" id="newTimePresetInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addTimePreset();}" placeholder="輸入時段 (如：9:00-18:00 或 Overnight)..." class="flex-1 bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+          <button type="button" onclick="addTimePreset()" class="px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-xs font-bold text-zinc-950 shrink-0">
+            新增
+          </button>
+        </div>
+
+        <div id="timePresetList" class="space-y-2">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="pt-2 border-t border-brand-border flex items-center justify-between">
+          <span class="text-[11px] text-zinc-500">修改後即時更新輸入表單快捷鍵</span>
+          <button type="button" onclick="resetDefaultTimePresets()" class="text-[11px] text-zinc-400 hover:text-zinc-200 underline">
+            恢復預設時間
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONFIRMATION MODAL -->
+  <div id="confirmModal" class="fixed inset-0 z-[65] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-brand-card border border-brand-border w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+      <div class="space-y-1.5">
+        <h3 class="text-base font-bold text-zinc-100" id="confirmTitle">確認操作</h3>
+        <p class="text-xs text-zinc-400 leading-relaxed" id="confirmMessage">確定要執行此操作嗎？</p>
+      </div>
       <div class="flex items-center justify-end gap-2.5 pt-2">
-        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-brand-elevated text-xs font-medium text-zinc-300">取消</button>
-        <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-brand-accent text-xs font-bold text-zinc-950">確定</button>
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-300 transition">
+          取消
+        </button>
+        <button type="button" id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-xs font-bold text-zinc-950 transition">
+          確定執行
+        </button>
       </div>
     </div>
   </div>
@@ -881,6 +920,7 @@
     // ==========================================
     const STORAGE_KEY = 'ballchan_photo_ledger_v1';
     const LEGACY_STORAGE_KEY = 'huangshan_photo_ledger_v1';
+    const TIMES_STORAGE_KEY = 'ballchan_time_presets_v1';
     const CONTRACTORS_STORAGE_KEY = 'ballchan_contractors_presets_v1';
     const EVENTS_STORAGE_KEY = 'ballchan_event_presets_v1';
     const LOCATIONS_STORAGE_KEY = 'ballchan_location_presets_v1';
@@ -890,6 +930,7 @@
     const REMARKS_STORAGE_KEY = 'ballchan_remark_presets_v1';
     const GOOGLE_SHEET_URL_KEY = 'ballchan_google_sheet_url_v1';
 
+    const DEFAULT_TIMES = ['9:00-12:00', '9:00-16:00', '9:00-18:00', '12:00-19:00', '10:00-5:00pm', 'Overnight'];
     const DEFAULT_CONTRACTORS = ['CLOK', 'Long', 'Slash', '維', '屎'];
     const DEFAULT_ROLES = ['Photo', 'Ass.', '助手', 'Photo Print', '晒相', 'Standard', 'Shooting'];
     const DEFAULT_FEES = ['1000', '2000', '2500', '2800'];
@@ -927,6 +968,7 @@
 
     // App State
     let records = [];
+    let timePresets = [...DEFAULT_TIMES];
     let contractorPresets = [...DEFAULT_CONTRACTORS];
     let rolePresets = [...DEFAULT_ROLES];
     let feePresets = [...DEFAULT_FEES];
@@ -975,6 +1017,18 @@
     }
 
     function loadPresetsFromStorage() {
+      try {
+        const savedTimes = localStorage.getItem(TIMES_STORAGE_KEY);
+        if (savedTimes) {
+          const parsed = JSON.parse(savedTimes);
+          if (Array.isArray(parsed)) timePresets = parsed;
+        } else {
+          saveTimePresetsToStorage();
+        }
+      } catch (e) {
+        timePresets = [...DEFAULT_TIMES];
+      }
+
       try {
         const savedContractors = localStorage.getItem(CONTRACTORS_STORAGE_KEY);
         if (savedContractors) {
@@ -1124,9 +1178,18 @@
       }
     }
 
+    function saveTimePresetsToStorage() {
+      try {
+        localStorage.setItem(TIMES_STORAGE_KEY, JSON.stringify(timePresets));
+      } catch (e) {
+        console.error('Failed to save time presets:', e);
+      }
+    }
+
     function refreshUI() {
       populateYearFilter();
       populateContractorPills();
+      renderFormTimeChips();
       renderFormContractorChips();
       renderFormRoleChips();
       renderFormEventChips();
@@ -1257,12 +1320,12 @@
       `).join('');
     }
 
-    function renderFormEventChips() {
-      const container = document.getElementById('formEventChips');
+    function renderFormTimeChips() {
+      const container = document.getElementById('formTimeChips');
       if (!container) return;
-      container.innerHTML = eventPresets.map((item, idx) => `
-        <button type="button" onclick="applyEventPresetByIndex(${idx})" class="chip-btn">
-          ${escapeHTML(item.name)}
+      container.innerHTML = timePresets.map(t => `
+        <button type="button" onclick="setFieldValue('fieldTime', '${escapeHTML(t).replace(/'/g, "\\'")}')" class="chip-btn">
+          ${escapeHTML(t)}
         </button>
       `).join('');
     }
@@ -1277,6 +1340,16 @@
       }
       if (preset.contractor) document.getElementById('fieldContractor').value = preset.contractor;
       recalculateTotal();
+    }
+
+    function renderFormEventChips() {
+      const container = document.getElementById('formEventChips');
+      if (!container) return;
+      container.innerHTML = eventPresets.map((item, idx) => `
+        <button type="button" onclick="applyEventPresetByIndex(${idx})" class="chip-btn">
+          ${escapeHTML(item.name)}${item.role ? ` (${escapeHTML(item.role)})` : ''}
+        </button>
+      `).join('');
     }
 
     function renderFormLocationChips() {
@@ -1574,7 +1647,7 @@
         document.getElementById('fieldPayDateText').value = '';
         document.getElementById('fieldPayDatePicker').value = '';
       }
-
+      renderFormTimeChips();
       renderFormContractorChips();
       renderFormRoleChips();
       renderFormEventChips();
@@ -2130,9 +2203,268 @@
     }
 
     // ==========================================
-    // 5G. CUSTOM FEE PRESETS MANAGER (基本工資 / 費用)
+    // 5E. CUSTOM FEE PRESETS MANAGER (基本工資 / 費用)
     // ==========================================
-// ... existing code ... -->
+    function openFeePresetManager() {
+      renderFeePresetList();
+      document.getElementById('feePresetManagerModal').classList.remove('hidden');
+    }
+    function closeFeePresetManager() {
+      document.getElementById('feePresetManagerModal').classList.add('hidden');
+      renderFormFeeChips();
+    }
+    function renderFeePresetList() {
+      const listEl = document.getElementById('feePresetList');
+      listEl.innerHTML = feePresets.map((fee, idx) => `
+        <div class="flex items-center gap-2 bg-brand-elevated border border-brand-border rounded-xl px-3 py-2">
+          <span class="text-xs font-mono text-zinc-500 w-5">${idx + 1}.</span>
+          <input type="text" value="${escapeHTML(fee)}" onchange="renameFeePreset(${idx}, this.value)" class="flex-1 bg-transparent text-sm font-mono font-medium text-zinc-100 focus:outline-none focus:text-brand-accent" />
+          <button type="button" onclick="moveFeePreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 disabled:opacity-30">↑</button>
+          <button type="button" onclick="moveFeePreset(${idx}, 1)" ${idx === feePresets.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 disabled:opacity-30">↓</button>
+          <button type="button" onclick="deleteFeePreset(${idx})" class="px-2 py-1 rounded bg-red-950/60 text-[11px] text-red-300">刪除</button>
+        </div>
+      `).join('');
+    }
+    function addFeePreset() {
+      const input = document.getElementById('newFeePresetInput');
+      const val = input.value.trim();
+      if (!val || feePresets.includes(val)) return;
+      feePresets.push(val);
+      saveFeePresetsToStorage();
+      input.value = '';
+      renderFeePresetList();
+      renderFormFeeChips();
+    }
+    function renameFeePreset(idx, val) {
+      if (!val.trim()) return renderFeePresetList();
+      feePresets[idx] = val.trim();
+      saveFeePresetsToStorage();
+      renderFormFeeChips();
+    }
+    function moveFeePreset(idx, dir) {
+      const t = idx + dir;
+      if (t < 0 || t >= feePresets.length) return;
+      [feePresets[idx], feePresets[t]] = [feePresets[t], feePresets[idx]];
+      saveFeePresetsToStorage();
+      renderFeePresetList();
+      renderFormFeeChips();
+    }
+    function deleteFeePreset(idx) {
+      feePresets.splice(idx, 1);
+      saveFeePresetsToStorage();
+      renderFeePresetList();
+      renderFormFeeChips();
+    }
+    function resetDefaultFeePresets() {
+      feePresets = [...DEFAULT_FEES];
+      saveFeePresetsToStorage();
+      renderFeePresetList();
+      renderFormFeeChips();
+      showToast('已恢復預設基本工資');
+    }
+
+    // ==========================================
+    // 5F. CUSTOM EXPENSE PRESETS MANAGER (實報實銷 / 雜費)
+    // ==========================================
+    function openExpensePresetManager() {
+      renderExpensePresetList();
+      document.getElementById('expensePresetManagerModal').classList.remove('hidden');
+    }
+    function closeExpensePresetManager() {
+      document.getElementById('expensePresetManagerModal').classList.add('hidden');
+      renderFormExpenseChips();
+    }
+    function renderExpensePresetList() {
+      const listEl = document.getElementById('expensePresetList');
+      listEl.innerHTML = expensePresets.map((item, idx) => `
+        <div class="bg-brand-elevated border border-brand-border rounded-xl p-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono text-zinc-500 w-5">${idx + 1}.</span>
+            <input type="text" value="${escapeHTML(item.label)}" onchange="updateExpensePresetField(${idx}, 'label', this.value)" placeholder="項目名稱" class="flex-1 bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs font-bold text-zinc-100 focus:outline-none focus:border-brand-accent" />
+            <input type="number" value="${Number(item.amount) || 0}" onchange="updateExpensePresetField(${idx}, 'amount', this.value)" placeholder="金額" class="w-20 bg-brand-card border border-brand-border rounded-lg px-2 py-1.5 text-xs font-mono text-brand-accent focus:outline-none focus:border-brand-accent" />
+            <button type="button" onclick="moveExpensePreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 disabled:opacity-30">↑</button>
+            <button type="button" onclick="moveExpensePreset(${idx}, 1)" ${idx === expensePresets.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 disabled:opacity-30">↓</button>
+            <button type="button" onclick="deleteExpensePreset(${idx})" class="px-2 py-1 rounded bg-red-950/60 text-[11px] text-red-300">刪除</button>
+          </div>
+          <div class="pl-7">
+            <input type="text" value="${escapeHTML(item.text || '')}" onchange="updateExpensePresetField(${idx}, 'text', this.value)" placeholder="寫入 Remark 的文字 (如：隧道$40+$30)" class="w-full bg-brand-card border border-brand-border rounded-lg px-2.5 py-1 text-xs text-zinc-300 focus:outline-none focus:border-brand-accent" />
+          </div>
+        </div>
+      `).join('');
+    }
+    function addExpensePreset() {
+      const label = document.getElementById('newExpPresetLabel').value.trim();
+      const amtRaw = document.getElementById('newExpPresetAmount').value.trim();
+      const text = document.getElementById('newExpPresetText').value.trim();
+      if (!label) return showToast('請輸入雜費項目名稱');
+      const amount = amtRaw === '' ? 0 : Number(amtRaw) || 0;
+      expensePresets.push({
+        label,
+        amount,
+        text: text || `${label}$${amount}`
+      });
+      saveExpensePresetsToStorage();
+      document.getElementById('newExpPresetLabel').value = '';
+      document.getElementById('newExpPresetAmount').value = '';
+      document.getElementById('newExpPresetText').value = '';
+      renderExpensePresetList();
+      renderFormExpenseChips();
+    }
+    function updateExpensePresetField(idx, field, val) {
+      if (!expensePresets[idx]) return;
+      if (field === 'amount') {
+        expensePresets[idx].amount = Number(val) || 0;
+      } else {
+        if (field === 'label' && !val.trim()) return renderExpensePresetList();
+        expensePresets[idx][field] = val.trim();
+      }
+      saveExpensePresetsToStorage();
+      renderFormExpenseChips();
+    }
+    function moveExpensePreset(idx, dir) {
+      const t = idx + dir;
+      if (t < 0 || t >= expensePresets.length) return;
+      [expensePresets[idx], expensePresets[t]] = [expensePresets[t], expensePresets[idx]];
+      saveExpensePresetsToStorage();
+      renderExpensePresetList();
+      renderFormExpenseChips();
+    }
+    function deleteExpensePreset(idx) {
+      expensePresets.splice(idx, 1);
+      saveExpensePresetsToStorage();
+      renderExpensePresetList();
+      renderFormExpenseChips();
+    }
+    function resetDefaultExpensePresets() {
+      expensePresets = JSON.parse(JSON.stringify(DEFAULT_EXPENSE_PRESETS));
+      saveExpensePresetsToStorage();
+      renderExpensePresetList();
+      renderFormExpenseChips();
+      showToast('已恢復預設雜費快捷鍵');
+    }
+
+    // ==========================================
+    // 5G. CUSTOM REMARK PRESETS MANAGER (預設備註)
+    // ==========================================
+    function openRemarkPresetManager() {
+      renderRemarkPresetList();
+      document.getElementById('remarkPresetManagerModal').classList.remove('hidden');
+    }
+    function closeRemarkPresetManager() {
+      document.getElementById('remarkPresetManagerModal').classList.add('hidden');
+      renderFormRemarkChips();
+    }
+    function renderRemarkPresetList() {
+      const listEl = document.getElementById('remarkPresetList');
+      listEl.innerHTML = remarkPresets.map((rem, idx) => `
+        <div class="flex items-center gap-2 bg-brand-elevated border border-brand-border rounded-xl px-3 py-2">
+          <span class="text-xs font-mono text-zinc-500 w-5">${idx + 1}.</span>
+          <input type="text" value="${escapeHTML(rem)}" onchange="renameRemarkPreset(${idx}, this.value)" class="flex-1 bg-transparent text-sm font-medium text-zinc-100 focus:outline-none focus:text-brand-accent" />
+          <button type="button" onclick="moveRemarkPreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 disabled:opacity-30">↑</button>
+          <button type="button" onclick="moveRemarkPreset(${idx}, 1)" ${idx === remarkPresets.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 disabled:opacity-30">↓</button>
+          <button type="button" onclick="deleteRemarkPreset(${idx})" class="px-2 py-1 rounded bg-red-950/60 text-[11px] text-red-300">刪除</button>
+        </div>
+      `).join('');
+    }
+    function addRemarkPreset() {
+      const input = document.getElementById('newRemarkPresetInput');
+      const val = input.value.trim();
+      if (!val || remarkPresets.includes(val)) return;
+      remarkPresets.push(val);
+      saveRemarkPresetsToStorage();
+      input.value = '';
+      renderRemarkPresetList();
+      renderFormRemarkChips();
+    }
+    function renameRemarkPreset(idx, val) {
+      if (!val.trim()) return renderRemarkPresetList();
+      remarkPresets[idx] = val.trim();
+      saveRemarkPresetsToStorage();
+      renderFormRemarkChips();
+    }
+    function moveRemarkPreset(idx, dir) {
+      const t = idx + dir;
+      if (t < 0 || t >= remarkPresets.length) return;
+      [remarkPresets[idx], remarkPresets[t]] = [remarkPresets[t], remarkPresets[idx]];
+      saveRemarkPresetsToStorage();
+      renderRemarkPresetList();
+      renderFormRemarkChips();
+    }
+    function deleteRemarkPreset(idx) {
+      remarkPresets.splice(idx, 1);
+      saveRemarkPresetsToStorage();
+      renderRemarkPresetList();
+      renderFormRemarkChips();
+    }
+    function resetDefaultRemarkPresets() {
+      remarkPresets = [...DEFAULT_REMARK_PRESETS];
+      saveRemarkPresetsToStorage();
+      renderRemarkPresetList();
+      renderFormRemarkChips();
+      showToast('已恢復預設備註');
+    }
+
+    // ==========================================
+    // 5H. CUSTOM TIME PRESETS MANAGER (預設工作時間)
+    // ==========================================
+    function openTimePresetManager() {
+      renderTimePresetList();
+      document.getElementById('timePresetManagerModal').classList.remove('hidden');
+    }
+    function closeTimePresetManager() {
+      document.getElementById('timePresetManagerModal').classList.add('hidden');
+      renderFormTimeChips();
+    }
+    function renderTimePresetList() {
+      const listEl = document.getElementById('timePresetList');
+      listEl.innerHTML = timePresets.map((t, idx) => `
+        <div class="flex items-center gap-2 bg-brand-elevated border border-brand-border rounded-xl px-3 py-2">
+          <span class="text-xs font-mono text-zinc-500 w-5">${idx + 1}.</span>
+          <input type="text" value="${escapeHTML(t)}" onchange="renameTimePreset(${idx}, this.value)" class="flex-1 bg-transparent text-sm font-mono font-medium text-zinc-100 focus:outline-none focus:text-brand-accent" />
+          <button type="button" onclick="moveTimePreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 disabled:opacity-30">↑</button>
+          <button type="button" onclick="moveTimePreset(${idx}, 1)" ${idx === timePresets.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 disabled:opacity-30">↓</button>
+          <button type="button" onclick="deleteTimePreset(${idx})" class="px-2 py-1 rounded bg-red-950/60 text-[11px] text-red-300">刪除</button>
+        </div>
+      `).join('');
+    }
+    function addTimePreset() {
+      const input = document.getElementById('newTimePresetInput');
+      const val = input.value.trim();
+      if (!val || timePresets.includes(val)) return;
+      timePresets.push(val);
+      saveTimePresetsToStorage();
+      input.value = '';
+      renderTimePresetList();
+      renderFormTimeChips();
+    }
+    function renameTimePreset(idx, val) {
+      if (!val.trim()) return renderTimePresetList();
+      timePresets[idx] = val.trim();
+      saveTimePresetsToStorage();
+      renderFormTimeChips();
+    }
+    function moveTimePreset(idx, dir) {
+      const t = idx + dir;
+      if (t < 0 || t >= timePresets.length) return;
+      [timePresets[idx], timePresets[t]] = [timePresets[t], timePresets[idx]];
+      saveTimePresetsToStorage();
+      renderTimePresetList();
+      renderFormTimeChips();
+    }
+    function deleteTimePreset(idx) {
+      timePresets.splice(idx, 1);
+      saveTimePresetsToStorage();
+      renderTimePresetList();
+      renderFormTimeChips();
+    }
+    function resetDefaultTimePresets() {
+      timePresets = [...DEFAULT_TIMES];
+      saveTimePresetsToStorage();
+      renderTimePresetList();
+      renderFormTimeChips();
+      showToast('已恢復預設工作時間');
+    }
+
     // ==========================================
     // 6. GOOGLE SHEETS CLOUD SYNC & EXPORT
     // ==========================================
@@ -2237,6 +2569,7 @@ function doPost(e) {
       try {
         const sortedAll = [...records].sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
         const presetsPayload = {
+          times: timePresets,
           contractors: contractorPresets,
           events: eventPresets,
           roles: rolePresets,
@@ -2254,7 +2587,7 @@ function doPost(e) {
         });
 
         const nowStr = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
-        statusEl.textContent = `✓ 已於 ${nowStr} 上傳 ${sortedAll.length} 筆記錄及全部 7 項預設設定`;
+        statusEl.textContent = `✓ 已於 ${nowStr} 上傳 ${sortedAll.length} 筆記錄及全部 8 項預設設定`;
         showToast('已同步上傳至 Google 試算表');
       } catch (err) {
         statusEl.textContent = '同步失敗，請檢查網址與部署權限';
@@ -2273,7 +2606,7 @@ function doPost(e) {
       saveGoogleSheetUrl();
       openConfirmModal(
         '從 Google 試算表拉取資料',
-        '將會讀取您 Google 試算表目前的工作記錄與全部備份的預設項目（合作單位、客戶、崗位、地點、工資、雜費、備註）並更新至手機，確定繼續嗎？',
+        '將會讀取您 Google 試算表目前的工作記錄與全部 8 項備份的預設項目（時間、合作單位、客戶、崗位、地點、工資、雜費、備註）並更新至手機，確定繼續嗎？',
         async () => {
           const statusEl = document.getElementById('googleSyncStatusText');
           const btn = document.getElementById('pullGoogleSheetBtn');
@@ -2289,6 +2622,10 @@ function doPost(e) {
 
               let presetsRestored = false;
               if (data.presets && typeof data.presets === 'object') {
+                if (Array.isArray(data.presets.times)) {
+                  timePresets = data.presets.times;
+                  saveTimePresetsToStorage();
+                }
                 if (Array.isArray(data.presets.contractors)) {
                   contractorPresets = data.presets.contractors;
                   saveContractorsToStorage();
@@ -2395,6 +2732,7 @@ function doPost(e) {
       const backupObj = {
         records,
         presets: {
+          times: timePresets,
           contractors: contractorPresets,
           events: eventPresets,
           roles: rolePresets,
@@ -2421,6 +2759,7 @@ function doPost(e) {
           } else if (data && Array.isArray(data.records)) {
             records = data.records;
             if (data.presets) {
+              if (Array.isArray(data.presets.times)) { timePresets = data.presets.times; saveTimePresetsToStorage(); }
               if (Array.isArray(data.presets.contractors)) { contractorPresets = data.presets.contractors; saveContractorsToStorage(); }
               if (Array.isArray(data.presets.events)) { eventPresets = data.presets.events; saveEventPresetsToStorage(); }
               if (Array.isArray(data.presets.roles)) { rolePresets = data.presets.roles; saveRolePresetsToStorage(); }
@@ -2469,22 +2808,28 @@ function doPost(e) {
     let pendingConfirmCallback = null;
 
     function openConfirmModal(title, message, onConfirm) {
+      const modal = document.getElementById('confirmModal');
+      if (!modal) return;
       document.getElementById('confirmTitle').textContent = title;
       document.getElementById('confirmMessage').textContent = message;
       pendingConfirmCallback = onConfirm;
-      document.getElementById('confirmModal').classList.remove('hidden');
+      modal.classList.remove('hidden');
     }
 
     function closeConfirmModal() {
-      document.getElementById('confirmModal').classList.add('hidden');
+      const modal = document.getElementById('confirmModal');
+      if (modal) modal.classList.add('hidden');
       pendingConfirmCallback = null;
     }
 
-    document.getElementById('confirmActionBtn').addEventListener('click', () => {
-      const cb = pendingConfirmCallback;
-      closeConfirmModal();
-      if (typeof cb === 'function') cb();
-    });
+    const confirmActionBtn = document.getElementById('confirmActionBtn');
+    if (confirmActionBtn) {
+      confirmActionBtn.addEventListener('click', () => {
+        const cb = pendingConfirmCallback;
+        closeConfirmModal();
+        if (typeof cb === 'function') cb();
+      });
+    }
 
     function copyTextToClipboard(text, successMsg) {
       const textarea = document.createElement('textarea');
