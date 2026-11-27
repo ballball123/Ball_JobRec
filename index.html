@@ -274,16 +274,15 @@
         <!-- Row 4: Role (崗位/性質) & Contractor (合作單位) -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label class="block text-xs font-medium text-zinc-400 mb-1.5">崗位 / 性質 (Event 右欄)</label>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-medium text-zinc-400">崗位 / 性質 (Event 右欄)</label>
+              <button type="button" onclick="openRolePresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+                管理預設崗位
+              </button>
+            </div>
             <input type="text" id="fieldRole" placeholder="Photo / Ass. / 助手..." class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
-            <div class="flex flex-wrap gap-1.5 mt-2">
-              <button type="button" onclick="setFieldValue('fieldRole', 'Photo')" class="chip-btn">Photo</button>
-              <button type="button" onclick="setFieldValue('fieldRole', 'Ass.')" class="chip-btn">Ass.</button>
-              <button type="button" onclick="setFieldValue('fieldRole', '助手')" class="chip-btn">助手</button>
-              <button type="button" onclick="setFieldValue('fieldRole', 'Photo Print')" class="chip-btn">Photo Print</button>
-              <button type="button" onclick="setFieldValue('fieldRole', '晒相')" class="chip-btn">晒相</button>
-              <button type="button" onclick="setFieldValue('fieldRole', 'Standard')" class="chip-btn">Standard</button>
-              <button type="button" onclick="setFieldValue('fieldRole', 'Shooting')" class="chip-btn">Shooting</button>
+            <div class="flex flex-wrap gap-1.5 mt-2" id="formRoleChips">
+              <!-- Dynamically rendered from customizable role presets -->
             </div>
           </div>
 
@@ -686,6 +685,41 @@
     </div>
   </div>
 
+  <!-- ROLE PRESET MANAGER MODAL (自訂預設崗位 / 性質) -->
+  <div id="rolePresetManagerModal" class="fixed inset-0 z-[55] hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-md max-h-[85vh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl safe-bottom">
+      <div class="px-5 py-4 border-b border-brand-border flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-zinc-100">自訂預設崗位 / 性質</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">新增、修改或刪除常用崗位快捷鍵</p>
+        </div>
+        <button onclick="closeRolePresetManager()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">完成</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Add new role -->
+        <div class="flex items-center gap-2">
+          <input type="text" id="newRoleInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addRolePreset();}" placeholder="輸入新崗位性質 (如：Video / 航拍)..." class="flex-1 bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+          <button type="button" onclick="addRolePreset()" class="px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-xs font-bold text-zinc-950 shrink-0">
+            新增
+          </button>
+        </div>
+
+        <!-- Role Preset List -->
+        <div id="rolePresetList" class="space-y-2">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="pt-2 border-t border-brand-border flex items-center justify-between">
+          <span class="text-[11px] text-zinc-500">修改後即時更新輸入表單快捷鍵</span>
+          <button type="button" onclick="resetDefaultRolePresets()" class="text-[11px] text-zinc-400 hover:text-zinc-200 underline">
+            恢復預設崗位
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Confirm Modal (No browser confirm/alert) -->
   <div id="confirmModal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-brand-card border border-brand-border rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
@@ -737,9 +771,11 @@
     const CONTRACTORS_STORAGE_KEY = 'ballchan_contractors_presets_v1';
     const EVENTS_STORAGE_KEY = 'ballchan_event_presets_v1';
     const LOCATIONS_STORAGE_KEY = 'ballchan_location_presets_v1';
+    const ROLES_STORAGE_KEY = 'ballchan_role_presets_v1';
     const GOOGLE_SHEET_URL_KEY = 'ballchan_google_sheet_url_v1';
 
     const DEFAULT_CONTRACTORS = ['CLOK', 'Long', 'Slash', '維', '屎'];
+    const DEFAULT_ROLES = ['Photo', 'Ass.', '助手', 'Photo Print', '晒相', 'Standard', 'Shooting'];
     const DEFAULT_EVENT_PRESETS = [
       { name: '屋宇處', role: 'Ass.', fee: '1000', contractor: 'Long' },
       { name: '屋宇處-大埔', role: 'Ass.', fee: '1000', contractor: 'Long' },
@@ -900,6 +936,7 @@
     // App State
     let records = [];
     let contractorPresets = [...DEFAULT_CONTRACTORS];
+    let rolePresets = [...DEFAULT_ROLES];
     let eventPresets = JSON.parse(JSON.stringify(DEFAULT_EVENT_PRESETS));
     let locationPresets = [...DEFAULT_LOCATIONS];
     let selectedContractor = 'ALL';
@@ -937,6 +974,20 @@
         }
       } catch (e) {
         contractorPresets = [...DEFAULT_CONTRACTORS];
+      }
+
+      try {
+        const savedRoles = localStorage.getItem(ROLES_STORAGE_KEY);
+        if (savedRoles) {
+          const parsed = JSON.parse(savedRoles);
+          if (Array.isArray(parsed)) {
+            rolePresets = parsed;
+          }
+        } else {
+          saveRolePresetsToStorage();
+        }
+      } catch (e) {
+        rolePresets = [...DEFAULT_ROLES];
       }
 
       try {
@@ -1012,10 +1063,19 @@
       }
     }
 
+    function saveRolePresetsToStorage() {
+      try {
+        localStorage.setItem(ROLES_STORAGE_KEY, JSON.stringify(rolePresets));
+      } catch (e) {
+        console.error('Failed to save role presets:', e);
+      }
+    }
+
     function refreshUI() {
       populateYearFilter();
       populateContractorPills();
       renderFormContractorChips();
+      renderFormRoleChips();
       renderFormEventChips();
       renderFormLocationChips();
       applyFilters();
@@ -1105,6 +1165,16 @@
       container.innerHTML = locationPresets.map(loc => `
         <button type="button" onclick="setFieldValue('fieldLocation', '${escapeHTML(loc).replace(/'/g, "\\'")}')" class="chip-btn">
           ${escapeHTML(loc)}
+        </button>
+      `).join('');
+    }
+
+    function renderFormRoleChips() {
+      const container = document.getElementById('formRoleChips');
+      if (!container) return;
+      container.innerHTML = rolePresets.map(role => `
+        <button type="button" onclick="setFieldValue('fieldRole', '${escapeHTML(role).replace(/'/g, "\\'")}')" class="chip-btn">
+          ${escapeHTML(role)}
         </button>
       `).join('');
     }
@@ -1495,6 +1565,7 @@
       }
 
       renderFormContractorChips();
+      renderFormRoleChips();
       renderFormEventChips();
       renderFormLocationChips();
       updateDatePreview();
@@ -2049,6 +2120,103 @@
     }
 
     // ==========================================
+    // 5F. CUSTOM ROLE PRESETS MANAGER (崗位 / 性質)
+    // ==========================================
+    function openRolePresetManager() {
+      renderRolePresetList();
+      document.getElementById('rolePresetManagerModal').classList.remove('hidden');
+    }
+
+    function closeRolePresetManager() {
+      document.getElementById('rolePresetManagerModal').classList.add('hidden');
+      renderFormRoleChips();
+    }
+
+    function renderRolePresetList() {
+      const listEl = document.getElementById('rolePresetList');
+      if (rolePresets.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">尚未設定任何預設崗位，請在上方輸入新增。</p>`;
+        return;
+      }
+
+      listEl.innerHTML = rolePresets.map((role, idx) => `
+        <div class="flex items-center gap-2 bg-brand-elevated border border-brand-border rounded-xl px-3 py-2">
+          <span class="text-xs font-mono text-zinc-500 w-5">${idx + 1}.</span>
+          <input
+            type="text"
+            value="${escapeHTML(role)}"
+            onchange="renameRolePreset(${idx}, this.value)"
+            class="flex-1 bg-transparent text-sm font-medium text-zinc-100 focus:outline-none focus:text-brand-accent"
+          />
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveRolePreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30">↑</button>
+            <button type="button" onclick="moveRolePreset(${idx}, 1)" ${idx === rolePresets.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30">↓</button>
+            <button type="button" onclick="deleteRolePreset(${idx})" class="px-2 py-1 rounded bg-red-950/60 text-[11px] text-red-300 hover:bg-red-900/70">刪除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addRolePreset() {
+      const input = document.getElementById('newRoleInput');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('請輸入崗位 / 性質名稱');
+        return;
+      }
+      if (rolePresets.includes(val)) {
+        showToast('此崗位已存在於預設清單');
+        return;
+      }
+      rolePresets.push(val);
+      saveRolePresetsToStorage();
+      input.value = '';
+      renderRolePresetList();
+      renderFormRoleChips();
+      showToast(`已新增崗位「${val}」`);
+    }
+
+    function renameRolePreset(index, newName) {
+      const trimmed = newName.trim();
+      if (!trimmed) {
+        renderRolePresetList();
+        return;
+      }
+      rolePresets[index] = trimmed;
+      saveRolePresetsToStorage();
+      renderRolePresetList();
+      renderFormRoleChips();
+      showToast(`崗位已更新為「${trimmed}」`);
+    }
+
+    function moveRolePreset(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= rolePresets.length) return;
+      const temp = rolePresets[index];
+      rolePresets[index] = rolePresets[targetIndex];
+      rolePresets[targetIndex] = temp;
+      saveRolePresetsToStorage();
+      renderRolePresetList();
+      renderFormRoleChips();
+    }
+
+    function deleteRolePreset(index) {
+      const removed = rolePresets.splice(index, 1)[0];
+      saveRolePresetsToStorage();
+      renderRolePresetList();
+      renderFormRoleChips();
+      showToast(`已移除崗位「${removed}」`);
+    }
+
+    function resetDefaultRolePresets() {
+      rolePresets = [...DEFAULT_ROLES];
+      saveRolePresetsToStorage();
+      renderRolePresetList();
+      renderFormRoleChips();
+      showToast('已恢復預設崗位 / 性質');
+    }
+
+    // ==========================================
     // 6. GOOGLE SHEETS CLOUD SYNC & EXPORT
     // ==========================================
     function toggleGasGuide() {
@@ -2067,50 +2235,66 @@
     }
 
     function copyGoogleAppsScriptCode() {
-      const scriptCode = `// Ball Chan｜攝影工作與帳務記錄 Google Apps Script 雙向同步腳本
+      const scriptCode = `// Ball Chan｜攝影工作與帳務記錄 Google Apps Script 雙向同步腳本 (含預設快捷鍵同步備份)
 function doGet(e) {
-  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var sheet = ss.getSheets()[0];
   var data = sheet.getDataRange().getValues();
-  if (data.length <= 1) {
-    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', records: [] }))
-      .setMimeType(ContentService.MimeType.JSON);
-  }
   var records = [];
-  for (var i = 1; i < data.length; i++) {
-    var row = data[i];
-    if (!row[0] && !row[5]) continue;
-    var paidStr = String(row[11] || '').trim();
-    var payDateStr = String(row[12] || '').trim();
-    var isPaid = paidStr.toLowerCase().indexOf('paid') !== -1 || payDateStr.toLowerCase().indexOf('paid') !== -1;
-    records.push({
-      id: 'gs_' + i + '_' + (row[0] || i),
-      no: Number(row[0]) || i,
-      year: Number(row[1]) || new Date().getFullYear(),
-      month: Number(row[2]) || 1,
-      day: Number(row[3]) || 1,
-      time: String(row[4] || ''),
-      event: String(row[5] || ''),
-      role: String(row[6] || ''),
-      location: String(row[7] || ''),
-      fee: String(row[8] || ''),
-      total: row[9] === '' || row[9] === null ? null : Number(row[9]),
-      contractor: String(row[10] || ''),
-      paidText: paidStr,
-      payDateText: payDateStr,
-      isPaid: isPaid,
-      remark: String(row[13] || ''),
-      expenses: []
-    });
+  if (data.length > 1) {
+    for (var i = 1; i < data.length; i++) {
+      var row = data[i];
+      if (!row[0] && !row[5]) continue;
+      var paidStr = String(row[11] || '').trim();
+      var payDateStr = String(row[12] || '').trim();
+      var isPaid = paidStr.toLowerCase().indexOf('paid') !== -1 || payDateStr.toLowerCase().indexOf('paid') !== -1;
+      records.push({
+        id: 'gs_' + i + '_' + (row[0] || i),
+        no: Number(row[0]) || i,
+        year: Number(row[1]) || new Date().getFullYear(),
+        month: Number(row[2]) || 1,
+        day: Number(row[3]) || 1,
+        time: String(row[4] || ''),
+        event: String(row[5] || ''),
+        role: String(row[6] || ''),
+        location: String(row[7] || ''),
+        fee: String(row[8] || ''),
+        total: row[9] === '' || row[9] === null ? null : Number(row[9]),
+        contractor: String(row[10] || ''),
+        paidText: paidStr,
+        payDateText: payDateStr,
+        isPaid: isPaid,
+        remark: String(row[13] || ''),
+        expenses: []
+      });
+    }
   }
-  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', records: records }))
-    .setMimeType(ContentService.MimeType.JSON);
+
+  var presets = null;
+  var presetSheet = ss.getSheetByName('_AppPresets');
+  if (presetSheet) {
+    var rawJson = presetSheet.getRange('A2').getValue();
+    if (rawJson) {
+      try {
+        presets = JSON.parse(rawJson);
+      } catch (err) {}
+    }
+  }
+
+  return ContentService.createTextOutput(JSON.stringify({
+    status: 'ok',
+    records: records,
+    presets: presets
+  })).setMimeType(ContentService.MimeType.JSON);
 }
 
 function doPost(e) {
   try {
     var payload = JSON.parse(e.postData.contents);
     var records = payload.records || [];
-    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var presets = payload.presets || null;
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = ss.getSheets()[0];
     var headers = ['No.', 'Year', 'Month', 'Day', 'Time', 'Event', '崗位', 'Location', '$', 'Total$', '合作單位', 'Paid', 'Pay date', 'Remark'];
     sheet.clearContents();
     var rows = [headers];
@@ -2134,6 +2318,17 @@ function doPost(e) {
       ]);
     }
     sheet.getRange(1, 1, rows.length, headers.length).setValues(rows);
+
+    if (presets) {
+      var presetSheet = ss.getSheetByName('_AppPresets');
+      if (!presetSheet) {
+        presetSheet = ss.insertSheet('_AppPresets');
+      }
+      presetSheet.clearContents();
+      presetSheet.getRange('A1:B1').setValues([['UpdatedAt', 'PresetsJSON']]);
+      presetSheet.getRange('A2:B2').setValues([[new Date().toISOString(), JSON.stringify(presets)]]);
+    }
+
     return ContentService.createTextOutput(JSON.stringify({ status: 'ok', count: records.length }))
       .setMimeType(ContentService.MimeType.JSON);
   } catch (err) {
@@ -2142,7 +2337,7 @@ function doPost(e) {
   }
 }`;
       copyTextToClipboard(scriptCode);
-      showToast('已複製 Google Apps Script 程式碼！');
+      showToast('已複製最新 Google Apps Script 程式碼！');
     }
 
     async function syncPushToGoogleSheet() {
@@ -2160,20 +2355,31 @@ function doPost(e) {
       const pushBtn = document.getElementById('pushGoogleSheetBtn');
       pushBtn.disabled = true;
       pushBtn.textContent = '正在上傳同步...';
-      statusEl.textContent = '正在連線至 Google 試算表...';
+      statusEl.textContent = '正在連線至 Google 試算表並備份所有預設值...';
 
       try {
         const sortedAll = [...records].sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
+        const presetsPayload = {
+          contractors: contractorPresets,
+          events: eventPresets,
+          roles: rolePresets,
+          locations: locationPresets
+        };
+
         await fetch(url, {
           method: 'POST',
           mode: 'no-cors',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: 'sync_all', records: sortedAll })
+          body: JSON.stringify({
+            action: 'sync_all',
+            records: sortedAll,
+            presets: presetsPayload
+          })
         });
 
         const nowTime = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
-        statusEl.textContent = `已於 ${nowTime} 成功將全部 ${sortedAll.length} 筆記錄同步至 Google 試算表！`;
-        showToast(`已上傳同步 ${sortedAll.length} 筆至 Google Sheet`);
+        statusEl.textContent = `已於 ${nowTime} 成功將 ${sortedAll.length} 筆工作記錄及全部預設項目同步至 Google 試算表！`;
+        showToast(`已上傳同步 ${sortedAll.length} 筆記錄與預設值`);
       } catch (err) {
         console.error('Google Sheet push failed:', err);
         statusEl.textContent = '同步失敗：請檢查網址是否正確或網絡連線狀態。';
@@ -2197,13 +2403,13 @@ function doPost(e) {
       saveGoogleSheetUrl();
       openConfirmModal(
         '從 Google 試算表拉取資料',
-        '將會讀取您 Google 試算表目前的全部工作列並更新手機上的記錄，確定繼續嗎？',
+        '將會讀取您 Google 試算表目前的工作記錄與備份的預設項目（合作單位、客戶、崗位、地點）並更新至手機，確定繼續嗎？',
         async () => {
           const statusEl = document.getElementById('googleSyncStatusText');
           const pullBtn = document.getElementById('pullGoogleSheetBtn');
           pullBtn.disabled = true;
           pullBtn.textContent = '正在拉取...';
-          statusEl.textContent = '正在從 Google 試算表讀取資料...';
+          statusEl.textContent = '正在從 Google 試算表讀取記錄與預設值...';
 
           try {
             const response = await fetch(url);
@@ -2211,10 +2417,32 @@ function doPost(e) {
             if (data && data.status === 'ok' && Array.isArray(data.records)) {
               records = data.records;
               saveToStorage();
+
+              let presetsRestored = false;
+              if (data.presets && typeof data.presets === 'object') {
+                if (Array.isArray(data.presets.contractors)) {
+                  contractorPresets = data.presets.contractors;
+                  saveContractorsToStorage();
+                }
+                if (Array.isArray(data.presets.events)) {
+                  eventPresets = data.presets.events;
+                  saveEventPresetsToStorage();
+                }
+                if (Array.isArray(data.presets.roles)) {
+                  rolePresets = data.presets.roles;
+                  saveRolePresetsToStorage();
+                }
+                if (Array.isArray(data.presets.locations)) {
+                  locationPresets = data.presets.locations;
+                  saveLocationPresetsToStorage();
+                }
+                presetsRestored = true;
+              }
+
               refreshUI();
               const nowTime = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
-              statusEl.textContent = `已於 ${nowTime} 從 Google 試算表成功載入 ${records.length} 筆記錄！`;
-              showToast(`已從 Google Sheet 同步 ${records.length} 筆記錄`);
+              statusEl.textContent = `已於 ${nowTime} 成功載入 ${records.length} 筆記錄${presetsRestored ? '及全部預設快捷鍵' : ''}！`;
+              showToast(`已從 Google Sheet 同步 ${records.length} 筆記錄${presetsRestored ? '及預設值' : ''}`);
             } else {
               throw new Error('Invalid response format');
             }
