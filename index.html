@@ -259,16 +259,15 @@
 
         <!-- Row 3: Event -->
         <div>
-          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Event 活動 / 客戶名稱</label>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-zinc-400">Event 活動 / 客戶名稱</label>
+            <button type="button" onclick="openEventPresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+              管理預設活動 / 客戶
+            </button>
+          </div>
           <input type="text" id="fieldEvent" required placeholder="輸入活動或客戶名稱" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
-          <div class="flex flex-wrap gap-1.5 mt-2">
-            <button type="button" onclick="applyEventPreset('屋宇處', 'Ass.', '1000', 'Long')" class="chip-btn">屋宇處 (預設Long)</button>
-            <button type="button" onclick="applyEventPreset('屋宇處-大埔', 'Ass.', '1000', 'Long')" class="chip-btn">屋宇處-大埔</button>
-            <button type="button" onclick="applyEventPreset('周大福 Event', 'Photo', '', 'CLOK')" class="chip-btn">周大福 Event</button>
-            <button type="button" onclick="applyEventPreset('PCCW Event', 'Photo', '', 'CLOK')" class="chip-btn">PCCW Event</button>
-            <button type="button" onclick="applyEventPreset('BVI Event', 'Photo', '', 'CLOK')" class="chip-btn">BVI Event</button>
-            <button type="button" onclick="applyEventPreset('Half Day Wedding', 'Standard', '', 'CLOK')" class="chip-btn">Half Day Wedding</button>
-            <button type="button" onclick="applyEventPreset('金像獎 周大福 Event', '助手', '', 'CLOK')" class="chip-btn">金像獎 周大福</button>
+          <div class="flex flex-wrap gap-1.5 mt-2" id="formEventChips">
+            <!-- Dynamically rendered from customizable event presets -->
           </div>
         </div>
 
@@ -306,20 +305,16 @@
         <div>
           <div class="flex items-center justify-between mb-1.5">
             <label class="text-xs font-medium text-zinc-400">Location 地點</label>
-            <button type="button" onclick="setFieldValue('fieldLocation', '')" class="text-[11px] text-zinc-500 hover:text-zinc-300">留空</button>
+            <div class="flex items-center gap-3">
+              <button type="button" onclick="openLocationPresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+                管理預設地點
+              </button>
+              <button type="button" onclick="setFieldValue('fieldLocation', '')" class="text-[11px] text-zinc-500 hover:text-zinc-300">留空</button>
+            </div>
           </div>
           <input type="text" id="fieldLocation" placeholder="輸入工作地點 (可留空)" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
-          <div class="flex flex-wrap gap-1.5 mt-2">
-            <button type="button" onclick="setFieldValue('fieldLocation', '尖沙咀')" class="chip-btn">尖沙咀</button>
-            <button type="button" onclick="setFieldValue('fieldLocation', '銅鑼灣')" class="chip-btn">銅鑼灣</button>
-            <button type="button" onclick="setFieldValue('fieldLocation', '啟德')" class="chip-btn">啟德</button>
-            <button type="button" onclick="setFieldValue('fieldLocation', '沙田馬場')" class="chip-btn">沙田馬場</button>
-            <button type="button" onclick="setFieldValue('fieldLocation', '半島')" class="chip-btn">半島</button>
-            <button type="button" onclick="setFieldValue('fieldLocation', 'PP')" class="chip-btn">PP</button>
-            <button type="button" onclick="setFieldValue('fieldLocation', 'WM')" class="chip-btn">WM</button>
-            <button type="button" onclick="setFieldValue('fieldLocation', 'Crowne Plaza')" class="chip-btn">Crowne Plaza</button>
-            <button type="button" onclick="setFieldValue('fieldLocation', 'LangHam')" class="chip-btn">LangHam</button>
-            <button type="button" onclick="setFieldValue('fieldLocation', 'CU')" class="chip-btn">CU</button>
+          <div class="flex flex-wrap gap-1.5 mt-2" id="formLocationChips">
+            <!-- Dynamically rendered from customizable location presets -->
           </div>
         </div>
 
@@ -436,16 +431,63 @@
 
   <!-- EXPORT / SYNC MODAL -->
   <div id="exportModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
-      <div class="flex items-center justify-between border-b border-brand-border pb-3">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl safe-bottom">
+      <div class="px-5 py-4 border-b border-brand-border flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold text-zinc-100">試算表同步與資料備份</h3>
+          <h3 class="text-base font-bold text-zinc-100">Google 試算表同步與備份</h3>
           <p class="text-xs text-zinc-400 mt-0.5">目前篩選範圍共 <span id="exportCountLabel" class="text-brand-accent font-mono font-bold">0</span> 筆記錄</p>
         </div>
         <button onclick="closeExportModal()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">關閉</button>
       </div>
 
-      <div class="space-y-2.5">
+      <div class="p-5 space-y-3.5 overflow-y-auto flex-1">
+        <!-- Google Sheets Cloud Sync Card -->
+        <div class="bg-brand-elevated/80 border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+              <h4 class="text-sm font-bold text-emerald-300">Google 試算表雲端同步</h4>
+            </div>
+            <button type="button" onclick="toggleGasGuide()" class="text-[11px] text-zinc-300 hover:text-brand-accent underline">
+              設定教學 / 程式碼
+            </button>
+          </div>
+
+          <!-- Collapsible Setup Guide -->
+          <div id="gasSetupGuide" class="hidden bg-brand-card border border-brand-border rounded-xl p-3 space-y-2.5 text-xs text-zinc-300">
+            <p class="font-semibold text-zinc-100">3 步連接您的 Google 試算表：</p>
+            <ol class="list-decimal list-inside space-y-1 text-[11px] text-zinc-400 leading-relaxed">
+              <li>開啟您的 Google 試算表 → 點選上方「<span class="text-zinc-200">擴充功能</span>」→「<span class="text-zinc-200">Apps Script</span>」。</li>
+              <li>清空原有程式碼並貼上專屬同步腳本，按儲存。</li>
+              <li>點選右上角「<span class="text-zinc-200">部署</span>」→「<span class="text-zinc-200">新增部署作業</span>」→ 類型選「<span class="text-zinc-200">網頁應用程式</span>」，存取權設為「<span class="text-brand-accent">所有人</span>」，部署後複製網址貼到下方即可。</li>
+            </ol>
+            <button type="button" onclick="copyGoogleAppsScriptCode()" class="w-full py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-brand-border text-xs font-medium text-brand-accent transition">
+              複製 Google Apps Script 程式碼
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <label class="block text-[11px] text-zinc-400">Google Apps Script 網頁應用程式網址 (URL)</label>
+            <input
+              type="url"
+              id="googleSheetWebhookUrl"
+              onchange="saveGoogleSheetUrl()"
+              placeholder="https://script.google.com/macros/s/.../exec"
+              class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-400"
+            />
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 pt-0.5">
+            <button type="button" id="pushGoogleSheetBtn" onclick="syncPushToGoogleSheet()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-zinc-950 transition active:scale-[0.99]">
+              上傳同步至 Google Sheet
+            </button>
+            <button type="button" id="pullGoogleSheetBtn" onclick="syncPullFromGoogleSheet()" class="py-2.5 px-3 rounded-xl bg-brand-card hover:bg-zinc-800 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition active:scale-[0.99]">
+              從 Google Sheet 拉取覆蓋
+            </button>
+          </div>
+          <div id="googleSyncStatusText" class="text-[11px] text-zinc-400"></div>
+        </div>
+
         <!-- TSV Copy -->
         <button onclick="copyFilteredTSV()" class="w-full text-left p-3.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-accent/40 transition flex items-center justify-between">
           <div>
@@ -568,6 +610,82 @@
     </div>
   </div>
 
+  <!-- EVENT / CLIENT PRESET MANAGER MODAL (自訂活動名稱和客戶) -->
+  <div id="eventPresetManagerModal" class="fixed inset-0 z-[55] hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-lg max-h-[88vh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl safe-bottom">
+      <div class="px-5 py-4 border-b border-brand-border flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-zinc-100">自訂活動 / 客戶快捷鍵</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">可修改名稱，並可選填自動帶入的崗位、金額與合作單位</p>
+        </div>
+        <button onclick="closeEventPresetManager()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">完成</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Add new event preset -->
+        <div class="bg-brand-elevated/70 border border-brand-border rounded-2xl p-3.5 space-y-2.5">
+          <div class="text-xs font-semibold text-zinc-200">新增常用活動 / 客戶</div>
+          <input type="text" id="newEventNameInput" placeholder="活動或客戶名稱 (必填，如：屋宇處)" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+          <div class="grid grid-cols-3 gap-2">
+            <input type="text" id="newEventRoleInput" placeholder="預設崗位 (如 Ass.)" class="bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+            <input type="text" id="newEventFeeInput" placeholder="預設金額 (如 1000)" class="bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+            <input type="text" id="newEventContractorInput" placeholder="合作單位 (如 Long)" class="bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+          </div>
+          <button type="button" onclick="addEventPreset()" class="w-full py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-xs font-bold text-zinc-950 transition">
+            + 新增至活動 / 客戶快捷鍵
+          </button>
+        </div>
+
+        <!-- Event Preset List -->
+        <div id="eventPresetList" class="space-y-2.5">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="pt-2 border-t border-brand-border flex items-center justify-between">
+          <span class="text-[11px] text-zinc-500">直接修改文字框即可自動儲存</span>
+          <button type="button" onclick="resetDefaultEventPresets()" class="text-[11px] text-zinc-400 hover:text-zinc-200 underline">
+            恢復預設活動
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- LOCATION PRESET MANAGER MODAL (自訂預設工作地點) -->
+  <div id="locationPresetManagerModal" class="fixed inset-0 z-[55] hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-md max-h-[85vh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl safe-bottom">
+      <div class="px-5 py-4 border-b border-brand-border flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-zinc-100">自訂預設工作地點</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">新增、修改或刪除常用拍攝地點快捷鍵</p>
+        </div>
+        <button onclick="closeLocationPresetManager()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">完成</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Add new location -->
+        <div class="flex items-center gap-2">
+          <input type="text" id="newLocationInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addLocationPreset();}" placeholder="輸入新工作地點 (如：西九 / K11)..." class="flex-1 bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+          <button type="button" onclick="addLocationPreset()" class="px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-xs font-bold text-zinc-950 shrink-0">
+            新增
+          </button>
+        </div>
+
+        <!-- Location Preset List -->
+        <div id="locationPresetList" class="space-y-2">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="pt-2 border-t border-brand-border flex items-center justify-between">
+          <span class="text-[11px] text-zinc-500">修改後即時更新輸入表單快捷鍵</span>
+          <button type="button" onclick="resetDefaultLocationPresets()" class="text-[11px] text-zinc-400 hover:text-zinc-200 underline">
+            恢復預設地點
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Custom Confirm Modal (No browser confirm/alert) -->
   <div id="confirmModal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="bg-brand-card border border-brand-border rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
@@ -617,7 +735,23 @@
     const STORAGE_KEY = 'ballchan_photo_ledger_v1';
     const LEGACY_STORAGE_KEY = 'huangshan_photo_ledger_v1';
     const CONTRACTORS_STORAGE_KEY = 'ballchan_contractors_presets_v1';
+    const EVENTS_STORAGE_KEY = 'ballchan_event_presets_v1';
+    const LOCATIONS_STORAGE_KEY = 'ballchan_location_presets_v1';
+    const GOOGLE_SHEET_URL_KEY = 'ballchan_google_sheet_url_v1';
+
     const DEFAULT_CONTRACTORS = ['CLOK', 'Long', 'Slash', '維', '屎'];
+    const DEFAULT_EVENT_PRESETS = [
+      { name: '屋宇處', role: 'Ass.', fee: '1000', contractor: 'Long' },
+      { name: '屋宇處-大埔', role: 'Ass.', fee: '1000', contractor: 'Long' },
+      { name: '周大福 Event', role: 'Photo', fee: '', contractor: 'CLOK' },
+      { name: 'PCCW Event', role: 'Photo', fee: '', contractor: 'CLOK' },
+      { name: 'BVI Event', role: 'Photo', fee: '', contractor: 'CLOK' },
+      { name: 'Half Day Wedding', role: 'Standard', fee: '', contractor: 'CLOK' },
+      { name: '金像獎 周大福 Event', role: '助手', fee: '', contractor: 'CLOK' }
+    ];
+    const DEFAULT_LOCATIONS = [
+      '尖沙咀', '銅鑼灣', '啟德', '沙田馬場', '半島', 'PP', 'WM', 'Crowne Plaza', 'LangHam', 'CU'
+    ];
 
     // Sample records faithfully reflecting the user's spreadsheet
     const SAMPLE_RECORDS = [
@@ -766,6 +900,8 @@
     // App State
     let records = [];
     let contractorPresets = [...DEFAULT_CONTRACTORS];
+    let eventPresets = JSON.parse(JSON.stringify(DEFAULT_EVENT_PRESETS));
+    let locationPresets = [...DEFAULT_LOCATIONS];
     let selectedContractor = 'ALL';
     let sortDescending = true;
     let currentExpenses = [];
@@ -803,6 +939,44 @@
         contractorPresets = [...DEFAULT_CONTRACTORS];
       }
 
+      try {
+        const savedEvents = localStorage.getItem(EVENTS_STORAGE_KEY);
+        if (savedEvents) {
+          const parsed = JSON.parse(savedEvents);
+          if (Array.isArray(parsed)) {
+            eventPresets = parsed;
+          }
+        } else {
+          saveEventPresetsToStorage();
+        }
+      } catch (e) {
+        eventPresets = JSON.parse(JSON.stringify(DEFAULT_EVENT_PRESETS));
+      }
+
+      try {
+        const savedLocations = localStorage.getItem(LOCATIONS_STORAGE_KEY);
+        if (savedLocations) {
+          const parsed = JSON.parse(savedLocations);
+          if (Array.isArray(parsed)) {
+            locationPresets = parsed;
+          }
+        } else {
+          saveLocationPresetsToStorage();
+        }
+      } catch (e) {
+        locationPresets = [...DEFAULT_LOCATIONS];
+      }
+
+      try {
+        const savedSheetUrl = localStorage.getItem(GOOGLE_SHEET_URL_KEY);
+        if (savedSheetUrl) {
+          const urlInput = document.getElementById('googleSheetWebhookUrl');
+          if (urlInput) urlInput.value = savedSheetUrl;
+        }
+      } catch (e) {
+        console.error('Failed to load Google Sheet URL:', e);
+      }
+
       refreshUI();
     }
 
@@ -822,10 +996,28 @@
       }
     }
 
+    function saveEventPresetsToStorage() {
+      try {
+        localStorage.setItem(EVENTS_STORAGE_KEY, JSON.stringify(eventPresets));
+      } catch (e) {
+        console.error('Failed to save event presets:', e);
+      }
+    }
+
+    function saveLocationPresetsToStorage() {
+      try {
+        localStorage.setItem(LOCATIONS_STORAGE_KEY, JSON.stringify(locationPresets));
+      } catch (e) {
+        console.error('Failed to save location presets:', e);
+      }
+    }
+
     function refreshUI() {
       populateYearFilter();
       populateContractorPills();
       renderFormContractorChips();
+      renderFormEventChips();
+      renderFormLocationChips();
       applyFilters();
     }
 
@@ -884,6 +1076,35 @@
       container.innerHTML = contractorPresets.map(c => `
         <button type="button" onclick="setFieldValue('fieldContractor', '${escapeHTML(c).replace(/'/g, "\\'")}')" class="chip-btn">
           ${escapeHTML(c)}
+        </button>
+      `).join('');
+    }
+
+    function renderFormEventChips() {
+      const container = document.getElementById('formEventChips');
+      if (!container) return;
+      container.innerHTML = eventPresets.map((item, idx) => {
+        const subHint = [item.role, item.contractor].filter(Boolean).join('/');
+        return `
+          <button type="button" onclick="applyEventPresetByIndex(${idx})" class="chip-btn">
+            ${escapeHTML(item.name)}${subHint ? ` <span class="text-zinc-500">(${escapeHTML(subHint)})</span>` : ''}
+          </button>
+        `;
+      }).join('');
+    }
+
+    function applyEventPresetByIndex(idx) {
+      const item = eventPresets[idx];
+      if (!item) return;
+      applyEventPreset(item.name, item.role, item.fee, item.contractor);
+    }
+
+    function renderFormLocationChips() {
+      const container = document.getElementById('formLocationChips');
+      if (!container) return;
+      container.innerHTML = locationPresets.map(loc => `
+        <button type="button" onclick="setFieldValue('fieldLocation', '${escapeHTML(loc).replace(/'/g, "\\'")}')" class="chip-btn">
+          ${escapeHTML(loc)}
         </button>
       `).join('');
     }
@@ -1274,6 +1495,8 @@
       }
 
       renderFormContractorChips();
+      renderFormEventChips();
+      renderFormLocationChips();
       updateDatePreview();
       renderExpenseTags();
       updateCalcHint();
@@ -1595,8 +1818,418 @@
     }
 
     // ==========================================
-    // 6. SPREADSHEET EXPORT & CLIPBOARD SYNC
+    // 5D. CUSTOM EVENT / CLIENT PRESETS MANAGER
     // ==========================================
+    function openEventPresetManager() {
+      renderEventPresetList();
+      document.getElementById('eventPresetManagerModal').classList.remove('hidden');
+    }
+
+    function closeEventPresetManager() {
+      document.getElementById('eventPresetManagerModal').classList.add('hidden');
+      renderFormEventChips();
+    }
+
+    function renderEventPresetList() {
+      const listEl = document.getElementById('eventPresetList');
+      if (eventPresets.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">尚未設定任何活動 / 客戶快捷鍵，請在上方新增。</p>`;
+        return;
+      }
+
+      listEl.innerHTML = eventPresets.map((item, idx) => `
+        <div class="bg-brand-elevated border border-brand-border rounded-xl p-3 space-y-2">
+          <div class="flex items-center gap-2">
+            <span class="text-xs font-mono text-zinc-500 w-5">${idx + 1}.</span>
+            <input
+              type="text"
+              value="${escapeHTML(item.name)}"
+              onchange="updateEventPresetField(${idx}, 'name', this.value)"
+              placeholder="活動 / 客戶名稱"
+              class="flex-1 bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-sm font-medium text-zinc-100 focus:outline-none focus:border-brand-accent"
+            />
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" onclick="moveEventPreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30">↑</button>
+              <button type="button" onclick="moveEventPreset(${idx}, 1)" ${idx === eventPresets.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30">↓</button>
+              <button type="button" onclick="deleteEventPreset(${idx})" class="px-2 py-1 rounded bg-red-950/60 text-[11px] text-red-300 hover:bg-red-900/70">刪除</button>
+            </div>
+          </div>
+          <div class="grid grid-cols-3 gap-2 pl-7">
+            <input
+              type="text"
+              value="${escapeHTML(item.role || '')}"
+              onchange="updateEventPresetField(${idx}, 'role', this.value)"
+              placeholder="崗位 (可留空)"
+              class="bg-brand-card border border-brand-border rounded-lg px-2 py-1 text-xs text-zinc-300 focus:outline-none focus:border-brand-accent"
+            />
+            <input
+              type="text"
+              value="${escapeHTML(item.fee || '')}"
+              onchange="updateEventPresetField(${idx}, 'fee', this.value)"
+              placeholder="金額 (可留空)"
+              class="bg-brand-card border border-brand-border rounded-lg px-2 py-1 text-xs font-mono text-zinc-300 focus:outline-none focus:border-brand-accent"
+            />
+            <input
+              type="text"
+              value="${escapeHTML(item.contractor || '')}"
+              onchange="updateEventPresetField(${idx}, 'contractor', this.value)"
+              placeholder="合作單位"
+              class="bg-brand-card border border-brand-border rounded-lg px-2 py-1 text-xs text-zinc-300 focus:outline-none focus:border-brand-accent"
+            />
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addEventPreset() {
+      const nameEl = document.getElementById('newEventNameInput');
+      const roleEl = document.getElementById('newEventRoleInput');
+      const feeEl = document.getElementById('newEventFeeInput');
+      const contractorEl = document.getElementById('newEventContractorInput');
+
+      const name = nameEl.value.trim();
+      if (!name) {
+        showToast('請輸入活動或客戶名稱');
+        return;
+      }
+
+      eventPresets.push({
+        name,
+        role: roleEl.value.trim(),
+        fee: feeEl.value.trim(),
+        contractor: contractorEl.value.trim()
+      });
+
+      saveEventPresetsToStorage();
+      nameEl.value = '';
+      roleEl.value = '';
+      feeEl.value = '';
+      contractorEl.value = '';
+
+      renderEventPresetList();
+      renderFormEventChips();
+      showToast(`已新增「${name}」`);
+    }
+
+    function updateEventPresetField(index, field, value) {
+      if (!eventPresets[index]) return;
+      const trimmed = value.trim();
+      if (field === 'name' && !trimmed) {
+        renderEventPresetList();
+        return;
+      }
+      eventPresets[index][field] = trimmed;
+      saveEventPresetsToStorage();
+      renderFormEventChips();
+      showToast('已儲存活動 / 客戶修改');
+    }
+
+    function moveEventPreset(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= eventPresets.length) return;
+      const temp = eventPresets[index];
+      eventPresets[index] = eventPresets[targetIndex];
+      eventPresets[targetIndex] = temp;
+      saveEventPresetsToStorage();
+      renderEventPresetList();
+      renderFormEventChips();
+    }
+
+    function deleteEventPreset(index) {
+      const removed = eventPresets.splice(index, 1)[0];
+      saveEventPresetsToStorage();
+      renderEventPresetList();
+      renderFormEventChips();
+      showToast(`已移除「${removed.name}」`);
+    }
+
+    function resetDefaultEventPresets() {
+      eventPresets = JSON.parse(JSON.stringify(DEFAULT_EVENT_PRESETS));
+      saveEventPresetsToStorage();
+      renderEventPresetList();
+      renderFormEventChips();
+      showToast('已恢復預設活動 / 客戶');
+    }
+
+    // ==========================================
+    // 5E. CUSTOM LOCATION PRESETS MANAGER
+    // ==========================================
+    function openLocationPresetManager() {
+      renderLocationPresetList();
+      document.getElementById('locationPresetManagerModal').classList.remove('hidden');
+    }
+
+    function closeLocationPresetManager() {
+      document.getElementById('locationPresetManagerModal').classList.add('hidden');
+      renderFormLocationChips();
+    }
+
+    function renderLocationPresetList() {
+      const listEl = document.getElementById('locationPresetList');
+      if (locationPresets.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">尚未設定任何預設地點，請在上方輸入新增。</p>`;
+        return;
+      }
+
+      listEl.innerHTML = locationPresets.map((loc, idx) => `
+        <div class="flex items-center gap-2 bg-brand-elevated border border-brand-border rounded-xl px-3 py-2">
+          <span class="text-xs font-mono text-zinc-500 w-5">${idx + 1}.</span>
+          <input
+            type="text"
+            value="${escapeHTML(loc)}"
+            onchange="renameLocationPreset(${idx}, this.value)"
+            class="flex-1 bg-transparent text-sm font-medium text-zinc-100 focus:outline-none focus:text-brand-accent"
+          />
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveLocationPreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30">↑</button>
+            <button type="button" onclick="moveLocationPreset(${idx}, 1)" ${idx === locationPresets.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30">↓</button>
+            <button type="button" onclick="deleteLocationPreset(${idx})" class="px-2 py-1 rounded bg-red-950/60 text-[11px] text-red-300 hover:bg-red-900/70">刪除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addLocationPreset() {
+      const input = document.getElementById('newLocationInput');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('請輸入工作地點名稱');
+        return;
+      }
+      if (locationPresets.includes(val)) {
+        showToast('此地點已存在於預設清單');
+        return;
+      }
+      locationPresets.push(val);
+      saveLocationPresetsToStorage();
+      input.value = '';
+      renderLocationPresetList();
+      renderFormLocationChips();
+      showToast(`已新增地點「${val}」`);
+    }
+
+    function renameLocationPreset(index, newName) {
+      const trimmed = newName.trim();
+      if (!trimmed) {
+        renderLocationPresetList();
+        return;
+      }
+      locationPresets[index] = trimmed;
+      saveLocationPresetsToStorage();
+      renderLocationPresetList();
+      renderFormLocationChips();
+      showToast(`地點已更新為「${trimmed}」`);
+    }
+
+    function moveLocationPreset(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= locationPresets.length) return;
+      const temp = locationPresets[index];
+      locationPresets[index] = locationPresets[targetIndex];
+      locationPresets[targetIndex] = temp;
+      saveLocationPresetsToStorage();
+      renderLocationPresetList();
+      renderFormLocationChips();
+    }
+
+    function deleteLocationPreset(index) {
+      const removed = locationPresets.splice(index, 1)[0];
+      saveLocationPresetsToStorage();
+      renderLocationPresetList();
+      renderFormLocationChips();
+      showToast(`已移除地點「${removed}」`);
+    }
+
+    function resetDefaultLocationPresets() {
+      locationPresets = [...DEFAULT_LOCATIONS];
+      saveLocationPresetsToStorage();
+      renderLocationPresetList();
+      renderFormLocationChips();
+      showToast('已恢復預設工作地點');
+    }
+
+    // ==========================================
+    // 6. GOOGLE SHEETS CLOUD SYNC & EXPORT
+    // ==========================================
+    function toggleGasGuide() {
+      const guideEl = document.getElementById('gasSetupGuide');
+      guideEl.classList.toggle('hidden');
+    }
+
+    function saveGoogleSheetUrl() {
+      const urlVal = document.getElementById('googleSheetWebhookUrl').value.trim();
+      try {
+        localStorage.setItem(GOOGLE_SHEET_URL_KEY, urlVal);
+        if (urlVal) showToast('已儲存 Google 試算表同步網址');
+      } catch (e) {
+        console.error('Failed to save URL:', e);
+      }
+    }
+
+    function copyGoogleAppsScriptCode() {
+      const scriptCode = `// Ball Chan｜攝影工作與帳務記錄 Google Apps Script 雙向同步腳本
+function doGet(e) {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var data = sheet.getDataRange().getValues();
+  if (data.length <= 1) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', records: [] }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+  var records = [];
+  for (var i = 1; i < data.length; i++) {
+    var row = data[i];
+    if (!row[0] && !row[5]) continue;
+    var paidStr = String(row[11] || '').trim();
+    var payDateStr = String(row[12] || '').trim();
+    var isPaid = paidStr.toLowerCase().indexOf('paid') !== -1 || payDateStr.toLowerCase().indexOf('paid') !== -1;
+    records.push({
+      id: 'gs_' + i + '_' + (row[0] || i),
+      no: Number(row[0]) || i,
+      year: Number(row[1]) || new Date().getFullYear(),
+      month: Number(row[2]) || 1,
+      day: Number(row[3]) || 1,
+      time: String(row[4] || ''),
+      event: String(row[5] || ''),
+      role: String(row[6] || ''),
+      location: String(row[7] || ''),
+      fee: String(row[8] || ''),
+      total: row[9] === '' || row[9] === null ? null : Number(row[9]),
+      contractor: String(row[10] || ''),
+      paidText: paidStr,
+      payDateText: payDateStr,
+      isPaid: isPaid,
+      remark: String(row[13] || ''),
+      expenses: []
+    });
+  }
+  return ContentService.createTextOutput(JSON.stringify({ status: 'ok', records: records }))
+    .setMimeType(ContentService.MimeType.JSON);
+}
+
+function doPost(e) {
+  try {
+    var payload = JSON.parse(e.postData.contents);
+    var records = payload.records || [];
+    var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+    var headers = ['No.', 'Year', 'Month', 'Day', 'Time', 'Event', '崗位', 'Location', '$', 'Total$', '合作單位', 'Paid', 'Pay date', 'Remark'];
+    sheet.clearContents();
+    var rows = [headers];
+    for (var i = 0; i < records.length; i++) {
+      var r = records[i];
+      rows.push([
+        r.no || '',
+        r.year || '',
+        r.month || '',
+        r.day || '',
+        r.time || '',
+        r.event || '',
+        r.role || '',
+        r.location || '',
+        r.fee || '',
+        (r.total !== null && r.total !== undefined) ? r.total : '',
+        r.contractor || '',
+        r.paidText || '',
+        r.payDateText || '',
+        r.remark || ''
+      ]);
+    }
+    sheet.getRange(1, 1, rows.length, headers.length).setValues(rows);
+    return ContentService.createTextOutput(JSON.stringify({ status: 'ok', count: records.length }))
+      .setMimeType(ContentService.MimeType.JSON);
+  } catch (err) {
+    return ContentService.createTextOutput(JSON.stringify({ status: 'error', message: err.toString() }))
+      .setMimeType(ContentService.MimeType.JSON);
+  }
+}`;
+      copyTextToClipboard(scriptCode);
+      showToast('已複製 Google Apps Script 程式碼！');
+    }
+
+    async function syncPushToGoogleSheet() {
+      const urlInput = document.getElementById('googleSheetWebhookUrl');
+      const url = urlInput.value.trim();
+      if (!url) {
+        showToast('請先貼上 Google Apps Script 網址');
+        document.getElementById('gasSetupGuide').classList.remove('hidden');
+        urlInput.focus();
+        return;
+      }
+
+      saveGoogleSheetUrl();
+      const statusEl = document.getElementById('googleSyncStatusText');
+      const pushBtn = document.getElementById('pushGoogleSheetBtn');
+      pushBtn.disabled = true;
+      pushBtn.textContent = '正在上傳同步...';
+      statusEl.textContent = '正在連線至 Google 試算表...';
+
+      try {
+        const sortedAll = [...records].sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
+        await fetch(url, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'sync_all', records: sortedAll })
+        });
+
+        const nowTime = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+        statusEl.textContent = `已於 ${nowTime} 成功將全部 ${sortedAll.length} 筆記錄同步至 Google 試算表！`;
+        showToast(`已上傳同步 ${sortedAll.length} 筆至 Google Sheet`);
+      } catch (err) {
+        console.error('Google Sheet push failed:', err);
+        statusEl.textContent = '同步失敗：請檢查網址是否正確或網絡連線狀態。';
+        showToast('上傳同步失敗，請檢查網址');
+      } finally {
+        pushBtn.disabled = false;
+        pushBtn.textContent = '上傳同步至 Google Sheet';
+      }
+    }
+
+    async function syncPullFromGoogleSheet() {
+      const urlInput = document.getElementById('googleSheetWebhookUrl');
+      const url = urlInput.value.trim();
+      if (!url) {
+        showToast('請先貼上 Google Apps Script 網址');
+        document.getElementById('gasSetupGuide').classList.remove('hidden');
+        urlInput.focus();
+        return;
+      }
+
+      saveGoogleSheetUrl();
+      openConfirmModal(
+        '從 Google 試算表拉取資料',
+        '將會讀取您 Google 試算表目前的全部工作列並更新手機上的記錄，確定繼續嗎？',
+        async () => {
+          const statusEl = document.getElementById('googleSyncStatusText');
+          const pullBtn = document.getElementById('pullGoogleSheetBtn');
+          pullBtn.disabled = true;
+          pullBtn.textContent = '正在拉取...';
+          statusEl.textContent = '正在從 Google 試算表讀取資料...';
+
+          try {
+            const response = await fetch(url);
+            const data = await response.json();
+            if (data && data.status === 'ok' && Array.isArray(data.records)) {
+              records = data.records;
+              saveToStorage();
+              refreshUI();
+              const nowTime = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+              statusEl.textContent = `已於 ${nowTime} 從 Google 試算表成功載入 ${records.length} 筆記錄！`;
+              showToast(`已從 Google Sheet 同步 ${records.length} 筆記錄`);
+            } else {
+              throw new Error('Invalid response format');
+            }
+          } catch (err) {
+            console.error('Google Sheet pull failed:', err);
+            statusEl.textContent = '拉取失敗：請確認 Apps Script 部署權限已設為「所有人」。';
+            showToast('拉取失敗，請檢查權限設定');
+          } finally {
+            pullBtn.disabled = false;
+            pullBtn.textContent = '從 Google Sheet 拉取覆蓋';
+          }
+        }
+      );
+    }
+
     // Column Order: No. | Year | Month | Day | Time | Event | 崗位 | Location | $ | Total$ | 合作單位 | Paid | Pay date | Remark
     function recordToRowArray(r) {
       return [
