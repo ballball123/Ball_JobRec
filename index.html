@@ -426,9 +426,6 @@
 
         <!-- Submit Buttons -->
         <div class="pt-2 pb-4 flex items-center gap-3">
-          <button type="button" id="deleteRecordBtn" onclick="deleteCurrentRecord()" class="hidden px-4 py-3 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-800/60 text-xs font-semibold text-red-300 transition">
-            刪除
-          </button>
           <button type="submit" class="flex-1 py-3.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-sm font-bold text-zinc-950 tracking-wide shadow-lg shadow-orange-500/20 active:scale-[0.99] transition">
             儲存工作記錄
           </button>
@@ -1584,7 +1581,6 @@
     function openFormModal(editId = null, duplicateFrom = null) {
       const modal = document.getElementById('formModal');
       const titleEl = document.getElementById('formModalTitle');
-      const deleteBtn = document.getElementById('deleteRecordBtn');
 
       currentExpenses = [];
       isTotalManuallyOverridden = false;
@@ -1596,7 +1592,6 @@
         const rec = records.find(r => r.id === editId);
         if (!rec) return;
         titleEl.textContent = `編輯工作記錄 #${rec.no}`;
-        deleteBtn.classList.remove('hidden');
 
         document.getElementById('editId').value = rec.id;
         document.getElementById('fieldNo').value = rec.no;
@@ -1628,7 +1623,6 @@
         const todayStr = formatDateForInput(today.getFullYear(), today.getMonth() + 1, today.getDate());
 
         titleEl.textContent = duplicateFrom ? '複製新增工作記錄' : '新增工作記錄';
-        deleteBtn.classList.add('hidden');
 
         document.getElementById('editId').value = '';
         document.getElementById('fieldNo').value = maxNo + 1;
@@ -1873,18 +1867,6 @@
       saveRecordsToStorage();
       closeFormModal();
       refreshUI();
-    }
-
-    function deleteCurrentRecord() {
-      const editId = document.getElementById('editId').value;
-      if (!editId) return;
-      openConfirmModal('刪除工作記錄', '確定要永久刪除此筆工作記錄嗎？此動作無法復原。', () => {
-        records = records.filter(r => r.id !== editId);
-        saveRecordsToStorage();
-        closeFormModal();
-        refreshUI();
-        showToast('已刪除工作記錄');
-      });
     }
 
     // ==========================================
