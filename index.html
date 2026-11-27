@@ -1,0 +1,1910 @@
+<!DOCTYPE html>
+<html lang="zh-Hant-HK" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Ball Chan 帳務" />
+  <meta name="theme-color" content="#0a0a0a" />
+  <title>Ball Chan｜攝影工作與帳務記錄</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace'],
+          },
+          colors: {
+            brand: {
+              bg: '#09090b',
+              card: '#121215',
+              elevated: '#1a1a1f',
+              border: '#27272a',
+              accent: '#f97316',
+              accentHover: '#ea580c',
+              accentSoft: 'rgba(249, 115, 22, 0.14)',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+    body {
+      background-color: #09090b;
+      color: #f4f4f5;
+      font-family: 'Inter', 'Noto Sans TC', sans-serif;
+      overscroll-behavior-y: contain;
+      padding-bottom: env(safe-area-inset-bottom, 20px);
+    }
+    /* Custom thin scrollbar */
+    ::-webkit-scrollbar {
+      width: 4px;
+      height: 4px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #09090b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #27272a;
+      border-radius: 9999px;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    input[type="date"]::-webkit-calendar-picker-indicator {
+      filter: invert(1) opacity(0.6);
+    }
+    .safe-top {
+      padding-top: max(12px, env(safe-area-inset-top));
+    }
+    .safe-bottom {
+      padding-bottom: max(16px, env(safe-area-inset-bottom));
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-accent selection:text-white">
+
+  <!-- Top Header -->
+  <header class="sticky top-0 z-30 bg-brand-bg/90 backdrop-blur-md border-b border-brand-border safe-top">
+    <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-2.5">
+        <div class="w-2.5 h-6 bg-brand-accent rounded-sm"></div>
+        <div>
+          <h1 class="text-base font-bold tracking-wider text-zinc-100 leading-none">Ball Chan</h1>
+          <p class="text-[11px] text-zinc-400 tracking-widest mt-1 uppercase">Photography Ledger</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button onclick="openExportModal()" class="px-3 py-2 rounded-lg bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 active:scale-95 transition">
+          匯出 / 同步
+        </button>
+        <button onclick="openFormModal()" class="px-3.5 py-2 rounded-lg bg-brand-accent hover:bg-brand-accentHover text-xs font-bold text-zinc-950 tracking-wide active:scale-95 transition shadow-lg shadow-orange-500/15">
+          + 新增記錄
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-4 pb-24 space-y-4">
+
+    <!-- Financial Summary Dashboard -->
+    <section class="bg-brand-card border border-brand-border rounded-2xl p-4 shadow-xl">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-xs font-medium text-zinc-400 tracking-wider uppercase" id="dashboardScopeLabel">篩選範圍統計</span>
+        <span class="text-xs font-mono text-zinc-400" id="statCount">0 單</span>
+      </div>
+
+      <div class="grid grid-cols-3 gap-2.5">
+        <!-- Total -->
+        <div class="bg-brand-elevated/80 border border-brand-border/80 rounded-xl p-3">
+          <div class="text-[11px] text-zinc-400 mb-1">總金額 Total$</div>
+          <div class="text-base sm:text-lg font-mono font-bold text-zinc-100 truncate" id="statTotal">$0</div>
+        </div>
+        <!-- Paid -->
+        <div class="bg-brand-elevated/80 border border-brand-border/80 rounded-xl p-3">
+          <div class="text-[11px] text-emerald-400/90 mb-1">已收款 Paid</div>
+          <div class="text-base sm:text-lg font-mono font-bold text-emerald-400 truncate" id="statPaid">$0</div>
+        </div>
+        <!-- Unpaid -->
+        <button onclick="toggleUnpaidOnly()" id="unpaidCardBtn" class="text-left bg-brand-elevated/80 border border-brand-border/80 hover:border-brand-accent/60 rounded-xl p-3 transition">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] text-brand-accent">待收數 Pending</span>
+          </div>
+          <div class="text-base sm:text-lg font-mono font-bold text-brand-accent truncate" id="statUnpaid">$0</div>
+        </button>
+      </div>
+    </section>
+
+    <!-- Filters Bar -->
+    <section class="space-y-2.5">
+      <!-- Year, Month, Status Selects -->
+      <div class="grid grid-cols-3 gap-2">
+        <select id="filterYear" onchange="applyFilters()" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-brand-accent">
+          <option value="ALL">全部年份</option>
+        </select>
+
+        <select id="filterMonth" onchange="applyFilters()" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-brand-accent">
+          <option value="ALL">全部月份</option>
+          <option value="1">1 月</option>
+          <option value="2">2 月</option>
+          <option value="3">3 月</option>
+          <option value="4">4 月</option>
+          <option value="5">5 月</option>
+          <option value="6">6 月</option>
+          <option value="7">7 月</option>
+          <option value="8">8 月</option>
+          <option value="9">9 月</option>
+          <option value="10">10 月</option>
+          <option value="11">11 月</option>
+          <option value="12">12 月</option>
+        </select>
+
+        <select id="filterStatus" onchange="applyFilters()" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-brand-accent">
+          <option value="ALL">全部狀態</option>
+          <option value="UNPAID">未收款</option>
+          <option value="PAID">已付款 Paid</option>
+        </select>
+      </div>
+
+      <!-- Contractor Pills (合作單位) & Search -->
+      <div class="flex items-center gap-2">
+        <div class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="contractorFilterBar">
+          <!-- Dynamically populated -->
+        </div>
+        <button onclick="openContractorManager()" class="shrink-0 px-2.5 py-1.5 mb-1 rounded-full bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-[11px] font-medium text-zinc-300 transition">
+          編輯單位
+        </button>
+      </div>
+
+      <div class="relative">
+        <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="搜尋活動名稱、地點、備註或金額..." class="w-full bg-brand-card border border-brand-border rounded-xl pl-3.5 pr-9 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-200 px-1.5 py-0.5">清除</button>
+      </div>
+    </section>
+
+    <!-- Quick Action Bar -->
+    <div class="flex items-center justify-between pt-1">
+      <div class="flex items-center gap-2">
+        <button onclick="duplicateLatestRecord()" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-brand-elevated border border-brand-border text-xs text-zinc-300 active:scale-95 transition">
+          複製上一筆新增
+        </button>
+        <button onclick="copyFilteredTSV()" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-brand-elevated border border-brand-border text-xs text-brand-accent font-medium active:scale-95 transition">
+          複製試算表 (TSV)
+        </button>
+      </div>
+      <button onclick="toggleSortOrder()" id="sortOrderBtn" class="text-xs text-zinc-400 hover:text-zinc-200 px-2 py-1">
+        排序：新至舊
+      </button>
+    </div>
+
+    <!-- Records List -->
+    <section id="recordsContainer" class="space-y-2.5">
+      <!-- Cards injected via JS -->
+    </section>
+
+  </main>
+
+  <!-- Floating Bottom Quick Add Button (Mobile thumb friendly) -->
+  <div class="fixed bottom-5 right-5 z-20 sm:hidden">
+    <button onclick="openFormModal()" aria-label="新增工作記錄" class="w-14 h-14 rounded-full bg-brand-accent text-zinc-950 font-bold text-2xl shadow-2xl shadow-orange-500/30 flex items-center justify-center active:scale-90 transition">
+      +
+    </button>
+  </div>
+
+  <!-- ADD / EDIT MODAL -->
+  <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+      <!-- Modal Header -->
+      <div class="px-5 py-4 border-b border-brand-border flex items-center justify-between bg-brand-card shrink-0">
+        <div>
+          <h2 class="text-base font-bold text-zinc-100" id="formModalTitle">新增工作記錄</h2>
+          <p class="text-[11px] text-zinc-400 mt-0.5">點擊下方標籤可快速填入試算表欄位</p>
+        </div>
+        <button onclick="closeFormModal()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300 hover:text-white">
+          關閉
+        </button>
+      </div>
+
+      <!-- Modal Form Body -->
+      <form id="recordForm" onsubmit="saveRecord(event)" class="flex-1 overflow-y-auto px-5 py-4 space-y-5">
+        <input type="hidden" id="editId" />
+
+        <!-- Row 1: No. & Date -->
+        <div class="grid grid-cols-3 gap-3">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">No. 編號</label>
+            <input type="number" id="fieldNo" required class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3 py-2.5 text-sm font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+          </div>
+          <div class="col-span-2">
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">日期 (自動拆分 Year / Month / Day)</label>
+            <input type="date" id="fieldDate" required onchange="updateDatePreview()" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3 py-2.5 text-sm font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+            <div class="text-[11px] font-mono text-zinc-500 mt-1" id="dateSplitPreview">Year: - | Month: - | Day: -</div>
+          </div>
+        </div>
+
+        <!-- Row 2: Time -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-zinc-400">Time 工作時間</label>
+            <button type="button" onclick="setFieldValue('fieldTime', '')" class="text-[11px] text-zinc-500 hover:text-zinc-300">留空</button>
+          </div>
+          <input type="text" id="fieldTime" placeholder="例如：9:00-12:00 或 Overnight (可留空)" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setFieldValue('fieldTime', '9:00-12:00')" class="chip-btn">9:00-12:00</button>
+            <button type="button" onclick="setFieldValue('fieldTime', '9:00-16:00')" class="chip-btn">9:00-16:00</button>
+            <button type="button" onclick="setFieldValue('fieldTime', '9:00-18:00')" class="chip-btn">9:00-18:00</button>
+            <button type="button" onclick="setFieldValue('fieldTime', '12:00-19:00')" class="chip-btn">12:00-19:00</button>
+            <button type="button" onclick="setFieldValue('fieldTime', '10:00-5:00pm')" class="chip-btn">10:00-5:00pm</button>
+            <button type="button" onclick="setFieldValue('fieldTime', 'Overnight')" class="chip-btn">Overnight</button>
+          </div>
+        </div>
+
+        <!-- Row 3: Event -->
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Event 活動 / 客戶名稱</label>
+          <input type="text" id="fieldEvent" required placeholder="輸入活動或客戶名稱" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="applyEventPreset('屋宇處', 'Ass.', '1000', 'Long')" class="chip-btn">屋宇處 (預設Long)</button>
+            <button type="button" onclick="applyEventPreset('屋宇處-大埔', 'Ass.', '1000', 'Long')" class="chip-btn">屋宇處-大埔</button>
+            <button type="button" onclick="applyEventPreset('周大福 Event', 'Photo', '', 'CLOK')" class="chip-btn">周大福 Event</button>
+            <button type="button" onclick="applyEventPreset('PCCW Event', 'Photo', '', 'CLOK')" class="chip-btn">PCCW Event</button>
+            <button type="button" onclick="applyEventPreset('BVI Event', 'Photo', '', 'CLOK')" class="chip-btn">BVI Event</button>
+            <button type="button" onclick="applyEventPreset('Half Day Wedding', 'Standard', '', 'CLOK')" class="chip-btn">Half Day Wedding</button>
+            <button type="button" onclick="applyEventPreset('金像獎 周大福 Event', '助手', '', 'CLOK')" class="chip-btn">金像獎 周大福</button>
+          </div>
+        </div>
+
+        <!-- Row 4: Role (崗位/性質) & Contractor (合作單位) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-medium text-zinc-400 mb-1.5">崗位 / 性質 (Event 右欄)</label>
+            <input type="text" id="fieldRole" placeholder="Photo / Ass. / 助手..." class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+            <div class="flex flex-wrap gap-1.5 mt-2">
+              <button type="button" onclick="setFieldValue('fieldRole', 'Photo')" class="chip-btn">Photo</button>
+              <button type="button" onclick="setFieldValue('fieldRole', 'Ass.')" class="chip-btn">Ass.</button>
+              <button type="button" onclick="setFieldValue('fieldRole', '助手')" class="chip-btn">助手</button>
+              <button type="button" onclick="setFieldValue('fieldRole', 'Photo Print')" class="chip-btn">Photo Print</button>
+              <button type="button" onclick="setFieldValue('fieldRole', '晒相')" class="chip-btn">晒相</button>
+              <button type="button" onclick="setFieldValue('fieldRole', 'Standard')" class="chip-btn">Standard</button>
+              <button type="button" onclick="setFieldValue('fieldRole', 'Shooting')" class="chip-btn">Shooting</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label class="text-xs font-medium text-zinc-400">合作單位 (Total$ 右欄)</label>
+              <button type="button" onclick="openContractorManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+                管理預設單位
+              </button>
+            </div>
+            <input type="text" id="fieldContractor" placeholder="輸入或點選下方合作單位..." class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+            <div class="flex flex-wrap gap-1.5 mt-2" id="formContractorChips">
+              <!-- Dynamically rendered from customizable presets -->
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 5: Location -->
+        <div>
+          <div class="flex items-center justify-between mb-1.5">
+            <label class="text-xs font-medium text-zinc-400">Location 地點</label>
+            <button type="button" onclick="setFieldValue('fieldLocation', '')" class="text-[11px] text-zinc-500 hover:text-zinc-300">留空</button>
+          </div>
+          <input type="text" id="fieldLocation" placeholder="輸入工作地點 (可留空)" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+          <div class="flex flex-wrap gap-1.5 mt-2">
+            <button type="button" onclick="setFieldValue('fieldLocation', '尖沙咀')" class="chip-btn">尖沙咀</button>
+            <button type="button" onclick="setFieldValue('fieldLocation', '銅鑼灣')" class="chip-btn">銅鑼灣</button>
+            <button type="button" onclick="setFieldValue('fieldLocation', '啟德')" class="chip-btn">啟德</button>
+            <button type="button" onclick="setFieldValue('fieldLocation', '沙田馬場')" class="chip-btn">沙田馬場</button>
+            <button type="button" onclick="setFieldValue('fieldLocation', '半島')" class="chip-btn">半島</button>
+            <button type="button" onclick="setFieldValue('fieldLocation', 'PP')" class="chip-btn">PP</button>
+            <button type="button" onclick="setFieldValue('fieldLocation', 'WM')" class="chip-btn">WM</button>
+            <button type="button" onclick="setFieldValue('fieldLocation', 'Crowne Plaza')" class="chip-btn">Crowne Plaza</button>
+            <button type="button" onclick="setFieldValue('fieldLocation', 'LangHam')" class="chip-btn">LangHam</button>
+            <button type="button" onclick="setFieldValue('fieldLocation', 'CU')" class="chip-btn">CU</button>
+          </div>
+        </div>
+
+        <!-- Row 6: Fee ($), Expenses Calculator & Total$ -->
+        <div class="bg-brand-elevated/60 border border-brand-border rounded-2xl p-4 space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-bold text-zinc-200">金額與實報實銷計算</span>
+            <span class="text-[11px] text-zinc-400">支援算式如 2800 + $700印卡</span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-zinc-400 mb-1.5">$ 基本工資 / 費用</label>
+              <input type="text" id="fieldFee" oninput="recalculateTotal()" placeholder="例如：1000 或 2800 + $700印卡" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2.5 text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+              <div class="flex flex-wrap gap-1.5 mt-1.5">
+                <button type="button" onclick="setFeeQuick('1000')" class="chip-btn text-[11px]">1000</button>
+                <button type="button" onclick="setFeeQuick('2000')" class="chip-btn text-[11px]">2000</button>
+                <button type="button" onclick="setFeeQuick('2500')" class="chip-btn text-[11px]">2500</button>
+                <button type="button" onclick="setFeeQuick('2800')" class="chip-btn text-[11px]">2800</button>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex items-center justify-between mb-1.5">
+                <label class="text-xs font-medium text-brand-accent">Total$ 總金額</label>
+                <button type="button" onclick="resetTotalOverride()" id="resetOverrideBtn" class="hidden text-[10px] text-zinc-400 underline">恢復自動計算</button>
+              </div>
+              <input type="number" step="any" id="fieldTotal" oninput="markTotalManualOverride()" placeholder="自動加總或留空" class="w-full bg-brand-card border border-brand-accent/50 rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-brand-accent placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+              <div class="text-[11px] text-zinc-500 mt-1.5" id="calcFormulaHint">尚未輸入金額</div>
+            </div>
+          </div>
+
+          <!-- Expenses Quick Adder -->
+          <div class="pt-2 border-t border-brand-border/80">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-xs font-medium text-zinc-400">實報實銷 / 雜費快捷加入 (自動寫入 Remark 並加總)</span>
+              <button type="button" onclick="clearExpenses()" class="text-[11px] text-zinc-500 hover:text-zinc-300">清除雜費</button>
+            </div>
+
+            <div class="flex flex-wrap gap-1.5">
+              <button type="button" onclick="addExpenseItem('隧道', 70, '隧道$40+$30')" class="chip-btn border-orange-500/30 text-orange-200">+ 隧道$40+$30 ($70)</button>
+              <button type="button" onclick="addExpenseItem('隧道', 40, '隧道$20+$20')" class="chip-btn">+ 隧道$20+$20 ($40)</button>
+              <button type="button" onclick="addExpenseItem('停車場', 32, '停車場$32')" class="chip-btn">+ 停車場$32</button>
+              <button type="button" onclick="addExpenseItem('停車場', 42, '停車場$42')" class="chip-btn">+ 停車場$42</button>
+              <button type="button" onclick="addExpenseItem('車場', 30, '車場$30')" class="chip-btn">+ 車場$30</button>
+              <button type="button" onclick="addExpenseItem('Taxi', 160, 'Taxi 160')" class="chip-btn">+ Taxi $160</button>
+            </div>
+
+            <!-- Custom Expense Input -->
+            <div class="flex items-center gap-2 mt-2.5">
+              <input type="text" id="customExpLabel" placeholder="項目 (如：泊車/隧道)" class="flex-1 bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+              <input type="number" id="customExpAmount" placeholder="金額 $" class="w-24 bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+              <button type="button" onclick="addCustomExpense()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 shrink-0">加入</button>
+            </div>
+
+            <!-- Added Expenses Pills -->
+            <div id="expenseTagsContainer" class="flex flex-wrap gap-1.5 mt-2"></div>
+          </div>
+        </div>
+
+        <!-- Row 7: Paid Status & Pay Date -->
+        <div class="bg-brand-elevated/60 border border-brand-border rounded-2xl p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <label class="text-xs font-bold text-zinc-200">付款狀態 (Paid / Pay date)</label>
+            <div class="flex rounded-lg bg-brand-card p-1 border border-brand-border">
+              <button type="button" id="statusBtnUnpaid" onclick="setPaidStatus(false)" class="px-3 py-1 rounded-md text-xs font-medium transition">未收款</button>
+              <button type="button" id="statusBtnPaid" onclick="setPaidStatus(true)" class="px-3 py-1 rounded-md text-xs font-bold transition">已付款 Paid</button>
+            </div>
+          </div>
+
+          <div id="paidDetailsBox" class="hidden space-y-3 pt-1">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">選擇付款日期 (Pay date)</label>
+                <input type="date" id="fieldPayDatePicker" onchange="onFormPayDatePicked()" class="w-full bg-brand-card border border-brand-accent/60 rounded-xl px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+              </div>
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Pay date 試算表顯示文字</label>
+                <input type="text" id="fieldPayDateText" placeholder="例如：6/3/2025 或 Paid" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+              </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
+              <div>
+                <label class="block text-[11px] text-zinc-400 mb-1">Paid 欄顯示文字</label>
+                <input type="text" id="fieldPaidText" value="Paid" placeholder="例如：Paid 或 Paid 6/3/2025" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+              </div>
+              <div class="flex flex-wrap gap-1.5">
+                <button type="button" onclick="fillTodayPaidDate()" class="chip-btn text-[11px]">設為今日日期</button>
+                <button type="button" onclick="clearFormPayDate()" class="chip-btn text-[11px]">留空日期 (僅 Paid)</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Row 8: Remark -->
+        <div>
+          <label class="block text-xs font-medium text-zinc-400 mb-1.5">Remark 備註</label>
+          <textarea id="fieldRemark" rows="2" placeholder="雜費明細、代收代付、過數備註等..." class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent"></textarea>
+        </div>
+
+        <!-- Submit Buttons -->
+        <div class="pt-2 pb-4 flex items-center gap-3">
+          <button type="button" id="deleteRecordBtn" onclick="deleteCurrentRecord()" class="hidden px-4 py-3 rounded-xl bg-red-950/60 hover:bg-red-900/70 border border-red-800/60 text-xs font-semibold text-red-300 transition">
+            刪除
+          </button>
+          <button type="submit" class="flex-1 py-3.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-sm font-bold text-zinc-950 tracking-wide shadow-lg shadow-orange-500/20 active:scale-[0.99] transition">
+            儲存工作記錄
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- EXPORT / SYNC MODAL -->
+  <div id="exportModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-lg rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
+      <div class="flex items-center justify-between border-b border-brand-border pb-3">
+        <div>
+          <h3 class="text-base font-bold text-zinc-100">試算表同步與資料備份</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">目前篩選範圍共 <span id="exportCountLabel" class="text-brand-accent font-mono font-bold">0</span> 筆記錄</p>
+        </div>
+        <button onclick="closeExportModal()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">關閉</button>
+      </div>
+
+      <div class="space-y-2.5">
+        <!-- TSV Copy -->
+        <button onclick="copyFilteredTSV()" class="w-full text-left p-3.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-accent/40 transition flex items-center justify-between">
+          <div>
+            <div class="text-sm font-bold text-brand-accent">一鍵複製試算表列 (TSV)</div>
+            <div class="text-xs text-zinc-400 mt-0.5">直接貼上 Google 試算表或 Excel 自動分欄對齊</div>
+          </div>
+          <span class="text-xs font-mono text-zinc-300 bg-brand-card px-2.5 py-1 rounded-md border border-brand-border">複製</span>
+        </button>
+
+        <!-- Plain Text Summary -->
+        <button onclick="copyPlainTextSummary()" class="w-full text-left p-3.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border transition flex items-center justify-between">
+          <div>
+            <div class="text-sm font-semibold text-zinc-100">複製純文字帳務摘要</div>
+            <div class="text-xs text-zinc-400 mt-0.5">適合貼到 WhatsApp 傳送給合作單位或團隊對數</div>
+          </div>
+          <span class="text-xs font-mono text-zinc-300 bg-brand-card px-2.5 py-1 rounded-md border border-brand-border">複製</span>
+        </button>
+
+        <!-- CSV Export -->
+        <button onclick="downloadCSV()" class="w-full text-left p-3.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border transition flex items-center justify-between">
+          <div>
+            <div class="text-sm font-semibold text-zinc-100">匯出 CSV 試算表檔案</div>
+            <div class="text-xs text-zinc-400 mt-0.5">下載 UTF-8 BOM 格式 .csv 檔（Excel 開啟不亂碼）</div>
+          </div>
+          <span class="text-xs font-mono text-zinc-300 bg-brand-card px-2.5 py-1 rounded-md border border-brand-border">下載</span>
+        </button>
+
+        <!-- JSON Backup & Restore -->
+        <div class="pt-2 border-t border-brand-border grid grid-cols-2 gap-2.5">
+          <button onclick="downloadJSONBackup()" class="p-3 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 text-center">
+            下載 JSON 完整備份
+          </button>
+          <label class="p-3 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 text-center cursor-pointer">
+            還原 JSON 備份
+            <input type="file" accept=".json" onchange="restoreJSONBackup(event)" class="hidden" />
+          </label>
+        </div>
+
+        <div class="pt-1 flex justify-end">
+          <button onclick="resetToSampleData()" class="text-[11px] text-zinc-500 hover:text-zinc-300 underline">
+            重設為初始範例資料
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QUICK PAYMENT DATE MODAL (When clicking Paid toggle on list cards) -->
+  <div id="paymentDateModal" class="fixed inset-0 z-[55] hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
+      <div class="flex items-center justify-between border-b border-brand-border pb-3">
+        <div>
+          <h3 class="text-base font-bold text-zinc-100" id="payModalTitle">設定付款狀態與日期</h3>
+          <p class="text-xs text-zinc-400 mt-0.5 truncate max-w-[260px]" id="payModalSubtitle">記錄詳情</p>
+        </div>
+        <button onclick="closePaymentDateModal()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">關閉</button>
+      </div>
+
+      <input type="hidden" id="payModalRecordId" />
+
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-medium text-zinc-300 mb-1.5">付款日期 (Pay date)</label>
+          <div class="flex items-center gap-2">
+            <input type="date" id="payModalDateInput" class="flex-1 bg-brand-elevated border border-brand-accent/60 rounded-xl px-3.5 py-2.5 text-sm font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+            <button type="button" onclick="setPayModalToday()" class="px-3 py-2.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 shrink-0">
+              今日
+            </button>
+          </div>
+          <p class="text-[11px] text-zinc-500 mt-1.5">確認後將自動把 Paid 設為「Paid」，並將所選日期寫入 Pay date 欄。</p>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2 pt-1">
+          <button type="button" onclick="confirmPaymentWithDate(true)" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-zinc-950 tracking-wide transition active:scale-[0.99]">
+            確認已付款 (連同所選日期)
+          </button>
+          <button type="button" onclick="confirmPaymentWithDate(false)" class="w-full py-2.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 transition">
+            僅標記為已付款 (不填日期)
+          </button>
+          <button type="button" id="payModalMarkUnpaidBtn" onclick="markRecordUnpaidFromModal()" class="hidden w-full py-2.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-800/50 text-xs font-medium text-red-300 transition">
+            重設為「未收款」
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTRACTOR PRESET MANAGER MODAL (自訂合作單位) -->
+  <div id="contractorManagerModal" class="fixed inset-0 z-[55] hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-md max-h-[85vh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl safe-bottom">
+      <div class="px-5 py-4 border-b border-brand-border flex items-center justify-between shrink-0">
+        <div>
+          <h3 class="text-base font-bold text-zinc-100">自訂預設合作單位</h3>
+          <p class="text-xs text-zinc-400 mt-0.5">新增、修改或刪除常用合作單位快捷鍵</p>
+        </div>
+        <button onclick="closeContractorManager()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">完成</button>
+      </div>
+
+      <div class="p-5 space-y-4 overflow-y-auto flex-1">
+        <!-- Add new contractor -->
+        <div class="flex items-center gap-2">
+          <input type="text" id="newContractorInput" onkeydown="if(event.key==='Enter'){event.preventDefault();addContractorPreset();}" placeholder="輸入新合作單位名稱..." class="flex-1 bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+          <button type="button" onclick="addContractorPreset()" class="px-4 py-2.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-xs font-bold text-zinc-950 shrink-0">
+            新增
+          </button>
+        </div>
+
+        <!-- Preset List -->
+        <div id="contractorPresetList" class="space-y-2">
+          <!-- Dynamically populated -->
+        </div>
+
+        <div class="pt-2 border-t border-brand-border flex items-center justify-between">
+          <span class="text-[11px] text-zinc-500">修改後即時同步至篩選列與輸入表單</span>
+          <button type="button" onclick="resetDefaultContractors()" class="text-[11px] text-zinc-400 hover:text-zinc-200 underline">
+            恢復預設單位
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirm Modal (No browser confirm/alert) -->
+  <div id="confirmModal" class="fixed inset-0 z-[60] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-brand-card border border-brand-border rounded-2xl max-w-sm w-full p-5 space-y-4 shadow-2xl">
+      <h4 class="text-sm font-bold text-zinc-100" id="confirmTitle">確認操作</h4>
+      <p class="text-xs text-zinc-400 leading-relaxed" id="confirmMessage">確定要執行此操作嗎？</p>
+      <div class="flex items-center justify-end gap-2.5 pt-2">
+        <button onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-brand-elevated text-xs font-medium text-zinc-300">取消</button>
+        <button id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-brand-accent text-xs font-bold text-zinc-950">確定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-all duration-200 transform -translate-y-2">
+    <div class="bg-zinc-900 border border-brand-accent/60 text-zinc-100 px-4 py-2.5 rounded-full shadow-2xl text-xs font-medium tracking-wide flex items-center gap-2">
+      <span class="w-2 h-2 rounded-full bg-brand-accent"></span>
+      <span id="toastText">已複製到剪貼簿</span>
+    </div>
+  </div>
+
+  <!-- Chip styling utility -->
+  <style>
+    .chip-btn {
+      padding: 0.35rem 0.65rem;
+      border-radius: 0.5rem;
+      background-color: #121215;
+      border: 1px solid #27272a;
+      color: #d4d4d8;
+      font-size: 0.75rem;
+      line-height: 1rem;
+      transition: all 0.12s ease;
+    }
+    .chip-btn:hover {
+      border-color: #f97316;
+      color: #ffffff;
+    }
+    .chip-btn:active {
+      transform: scale(0.95);
+      background-color: rgba(249, 115, 22, 0.18);
+    }
+  </style>
+
+  <script>
+    // ==========================================
+    // 1. DATA MODEL & INITIAL SAMPLE RECORDS
+    // ==========================================
+    const STORAGE_KEY = 'ballchan_photo_ledger_v1';
+    const LEGACY_STORAGE_KEY = 'huangshan_photo_ledger_v1';
+    const CONTRACTORS_STORAGE_KEY = 'ballchan_contractors_presets_v1';
+    const DEFAULT_CONTRACTORS = ['CLOK', 'Long', 'Slash', '維', '屎'];
+
+    // Sample records faithfully reflecting the user's spreadsheet
+    const SAMPLE_RECORDS = [
+      {
+        id: 'rec_1',
+        no: 51,
+        year: 2026,
+        month: 2,
+        day: 20,
+        time: '',
+        event: '古巨基 仔畢業相',
+        role: '',
+        location: '',
+        fee: '-$3000',
+        total: -3000,
+        contractor: 'CLOK',
+        paidText: '',
+        payDateText: '',
+        isPaid: false,
+        remark: '代收PCCW $2000 出糧$3000',
+        expenses: []
+      },
+      {
+        id: 'rec_2',
+        no: 50,
+        year: 2026,
+        month: 4,
+        day: 24,
+        time: '2:00PM-4:00PM',
+        event: '古巨基 仔畢業相',
+        role: 'Shooting',
+        location: '',
+        fee: '2500',
+        total: 2500,
+        contractor: 'CLOK',
+        paidText: '',
+        payDateText: '',
+        isPaid: false,
+        remark: '',
+        expenses: []
+      },
+      {
+        id: 'rec_3',
+        no: 49,
+        year: 2026,
+        month: 4,
+        day: 19,
+        time: '10:00am - 10:00pm',
+        event: '金像獎 周大福 Event',
+        role: '助手',
+        location: '尖沙咀',
+        fee: '',
+        total: null,
+        contractor: 'CLOK',
+        paidText: '',
+        payDateText: '',
+        isPaid: false,
+        remark: '',
+        expenses: []
+      },
+      {
+        id: 'rec_4',
+        no: 33,
+        year: 2025,
+        month: 5,
+        day: 17,
+        time: '',
+        event: 'Half Day Wedding',
+        role: 'Standard',
+        location: '',
+        fee: '',
+        total: 2160,
+        contractor: 'CLOK',
+        paidText: '',
+        payDateText: '',
+        isPaid: false,
+        remark: '6:00am + Taxi 160',
+        expenses: [{ label: 'Taxi', amount: 160, text: 'Taxi 160' }]
+      },
+      {
+        id: 'rec_5',
+        no: 30,
+        year: 2024,
+        month: 11,
+        day: 11,
+        time: '',
+        event: '古巨基 結婚週年',
+        role: '晒相',
+        location: '半島',
+        fee: '2800 + $700印卡',
+        total: 3500,
+        contractor: 'CLOK',
+        paidText: '',
+        payDateText: '',
+        isPaid: false,
+        remark: '',
+        expenses: []
+      },
+      {
+        id: 'rec_6',
+        no: 27,
+        year: 2024,
+        month: 8,
+        day: 22,
+        time: '9:00-12:00',
+        event: '屋宇處-大埔',
+        role: 'Ass.',
+        location: '',
+        fee: '1000',
+        total: 1057,
+        contractor: 'Long',
+        paidText: 'Paid 6/3/2025',
+        payDateText: 'Paid',
+        isPaid: true,
+        remark: '隧道$20+$20隧道 車場$17 上樓',
+        expenses: [
+          { label: '隧道', amount: 40, text: '隧道$20+$20' },
+          { label: '車場', amount: 17, text: '車場$17' }
+        ]
+      },
+      {
+        id: 'rec_7',
+        no: 11,
+        year: 2024,
+        month: 3,
+        day: 12,
+        time: '9:00-12:00',
+        event: '屋宇處',
+        role: 'Ass.',
+        location: '',
+        fee: '1000',
+        total: 1112,
+        contractor: 'Long',
+        paidText: '',
+        payDateText: 'Paid',
+        isPaid: true,
+        remark: '停車場 $42 隧道$40+車場$30',
+        expenses: [
+          { label: '停車場', amount: 42, text: '停車場 $42' },
+          { label: '隧道', amount: 40, text: '隧道$40' },
+          { label: '車場', amount: 30, text: '車場$30' }
+        ]
+      }
+    ];
+
+    // App State
+    let records = [];
+    let contractorPresets = [...DEFAULT_CONTRACTORS];
+    let selectedContractor = 'ALL';
+    let sortDescending = true;
+    let currentExpenses = [];
+    let isTotalManuallyOverridden = false;
+    let formIsPaid = false;
+
+    // ==========================================
+    // 2. INITIALIZATION & STORAGE
+    // ==========================================
+    function initApp() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (saved) {
+          records = JSON.parse(saved);
+        } else {
+          records = [...SAMPLE_RECORDS];
+          saveToStorage();
+        }
+      } catch (e) {
+        console.error('Failed to load records:', e);
+        records = [...SAMPLE_RECORDS];
+      }
+
+      try {
+        const savedContractors = localStorage.getItem(CONTRACTORS_STORAGE_KEY);
+        if (savedContractors) {
+          const parsed = JSON.parse(savedContractors);
+          if (Array.isArray(parsed) && parsed.length > 0) {
+            contractorPresets = parsed;
+          }
+        } else {
+          saveContractorsToStorage();
+        }
+      } catch (e) {
+        contractorPresets = [...DEFAULT_CONTRACTORS];
+      }
+
+      refreshUI();
+    }
+
+    function saveToStorage() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+      } catch (e) {
+        showToast('儲存失敗：瀏覽器空間不足');
+      }
+    }
+
+    function saveContractorsToStorage() {
+      try {
+        localStorage.setItem(CONTRACTORS_STORAGE_KEY, JSON.stringify(contractorPresets));
+      } catch (e) {
+        console.error('Failed to save contractors:', e);
+      }
+    }
+
+    function refreshUI() {
+      populateYearFilter();
+      populateContractorPills();
+      renderFormContractorChips();
+      applyFilters();
+    }
+
+    // ==========================================
+    // 3. FILTERING, SORTING & DASHBOARD STATS
+    // ==========================================
+    function populateYearFilter() {
+      const yearSelect = document.getElementById('filterYear');
+      const currentVal = yearSelect.value;
+      const years = [...new Set(records.map(r => Number(r.year)).filter(Boolean))].sort((a, b) => b - a);
+      yearSelect.innerHTML = '<option value="ALL">全部年份</option>';
+      years.forEach(y => {
+        const opt = document.createElement('option');
+        opt.value = String(y);
+        opt.textContent = `${y} 年`;
+        yearSelect.appendChild(opt);
+      });
+      if ([...yearSelect.options].some(o => o.value === currentVal)) {
+        yearSelect.value = currentVal;
+      }
+    }
+
+    function populateContractorPills() {
+      const container = document.getElementById('contractorFilterBar');
+      const dynamicContractors = records
+        .map(r => (r.contractor || '').trim())
+        .filter(c => c && !contractorPresets.includes(c));
+      const allContractors = ['ALL', ...contractorPresets, ...new Set(dynamicContractors)];
+
+      if (selectedContractor !== 'ALL' && !allContractors.includes(selectedContractor)) {
+        selectedContractor = 'ALL';
+      }
+
+      container.innerHTML = '';
+      allContractors.forEach(c => {
+        const btn = document.createElement('button');
+        const active = selectedContractor === c;
+        btn.className = `px-3 py-1.5 rounded-full text-xs font-medium shrink-0 transition border ${
+          active
+            ? 'bg-brand-accent text-zinc-950 border-brand-accent font-bold'
+            : 'bg-brand-card text-zinc-300 border-brand-border hover:border-zinc-600'
+        }`;
+        btn.textContent = c === 'ALL' ? '全部合作單位' : c;
+        btn.onclick = () => {
+          selectedContractor = c;
+          populateContractorPills();
+          applyFilters();
+        };
+        container.appendChild(btn);
+      });
+    }
+
+    function renderFormContractorChips() {
+      const container = document.getElementById('formContractorChips');
+      if (!container) return;
+      container.innerHTML = contractorPresets.map(c => `
+        <button type="button" onclick="setFieldValue('fieldContractor', '${escapeHTML(c).replace(/'/g, "\\'")}')" class="chip-btn">
+          ${escapeHTML(c)}
+        </button>
+      `).join('');
+    }
+
+    function toggleUnpaidOnly() {
+      const statusSel = document.getElementById('filterStatus');
+      statusSel.value = statusSel.value === 'UNPAID' ? 'ALL' : 'UNPAID';
+      applyFilters();
+    }
+
+    function clearSearch() {
+      document.getElementById('filterSearch').value = '';
+      applyFilters();
+    }
+
+    function toggleSortOrder() {
+      sortDescending = !sortDescending;
+      document.getElementById('sortOrderBtn').textContent = sortDescending ? '排序：新至舊' : '排序：舊至新';
+      applyFilters();
+    }
+
+    function getFilteredRecords() {
+      const yearVal = document.getElementById('filterYear').value;
+      const monthVal = document.getElementById('filterMonth').value;
+      const statusVal = document.getElementById('filterStatus').value;
+      const searchVal = document.getElementById('filterSearch').value.trim().toLowerCase();
+
+      return records
+        .filter(r => {
+          if (yearVal !== 'ALL' && String(r.year) !== yearVal) return false;
+          if (monthVal !== 'ALL' && String(r.month) !== monthVal) return false;
+          if (statusVal === 'PAID' && !r.isPaid) return false;
+          if (statusVal === 'UNPAID' && r.isPaid) return false;
+          if (selectedContractor !== 'ALL' && (r.contractor || '').trim() !== selectedContractor) return false;
+          if (searchVal) {
+            const haystack = [
+              r.no, r.year, r.month, r.day, r.time, r.event,
+              r.role, r.location, r.fee, r.total, r.contractor, r.remark
+            ].join(' ').toLowerCase();
+            if (!haystack.includes(searchVal)) return false;
+          }
+          return true;
+        })
+        .sort((a, b) => {
+          const diff = (Number(a.no) || 0) - (Number(b.no) || 0);
+          return sortDescending ? -diff : diff;
+        });
+    }
+
+    function applyFilters() {
+      const searchInput = document.getElementById('filterSearch');
+      document.getElementById('clearSearchBtn').classList.toggle('hidden', !searchInput.value);
+
+      const statusVal = document.getElementById('filterStatus').value;
+      const unpaidBtn = document.getElementById('unpaidCardBtn');
+      if (statusVal === 'UNPAID') {
+        unpaidBtn.classList.add('border-brand-accent', 'ring-1', 'ring-brand-accent');
+      } else {
+        unpaidBtn.classList.remove('border-brand-accent', 'ring-1', 'ring-brand-accent');
+      }
+
+      const filtered = getFilteredRecords();
+      updateDashboardStats(filtered);
+      renderRecordsList(filtered);
+    }
+
+    function updateDashboardStats(filtered) {
+      let totalSum = 0;
+      let paidSum = 0;
+      let unpaidSum = 0;
+
+      filtered.forEach(r => {
+        const amt = getEffectiveNumericAmount(r);
+        totalSum += amt;
+        if (r.isPaid) {
+          paidSum += amt;
+        } else {
+          unpaidSum += amt;
+        }
+      });
+
+      document.getElementById('statCount').textContent = `${filtered.length} 單`;
+      document.getElementById('statTotal').textContent = formatCurrency(totalSum);
+      document.getElementById('statPaid').textContent = formatCurrency(paidSum);
+      document.getElementById('statUnpaid').textContent = formatCurrency(unpaidSum);
+
+      const yearVal = document.getElementById('filterYear').value;
+      const monthVal = document.getElementById('filterMonth').value;
+      const scopeParts = [];
+      if (yearVal !== 'ALL') scopeParts.push(`${yearVal}年`);
+      if (monthVal !== 'ALL') scopeParts.push(`${monthVal}月`);
+      if (selectedContractor !== 'ALL') scopeParts.push(selectedContractor);
+      document.getElementById('dashboardScopeLabel').textContent = scopeParts.length > 0
+        ? `篩選統計（${scopeParts.join(' · ')}）`
+        : '全部記錄統計';
+    }
+
+    function renderRecordsList(list) {
+      const container = document.getElementById('recordsContainer');
+      if (list.length === 0) {
+        container.innerHTML = `
+          <div class="bg-brand-card border border-brand-border rounded-2xl p-8 text-center space-y-2">
+            <p class="text-sm font-medium text-zinc-300">找不到符合條件的工作記錄</p>
+            <p class="text-xs text-zinc-500">可嘗試清除篩選條件，或點擊右上角「+ 新增記錄」</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = list.map(r => {
+        const effectiveAmt = getEffectiveNumericAmount(r);
+        const hasAmount = (r.total !== null && r.total !== undefined && r.total !== '') || parseFeeExpression(r.fee) !== null;
+        const amountDisplay = hasAmount ? formatCurrency(effectiveAmt) : (r.fee || '待定');
+        const amountColor = !hasAmount
+          ? 'text-zinc-400'
+          : effectiveAmt < 0
+            ? 'text-red-400'
+            : r.isPaid
+              ? 'text-emerald-400'
+              : 'text-brand-accent';
+
+        const badges = [
+          r.role ? `<span class="px-2 py-0.5 rounded-md bg-brand-elevated border border-brand-border text-[11px] text-zinc-300">${escapeHTML(r.role)}</span>` : '',
+          r.location ? `<span class="px-2 py-0.5 rounded-md bg-brand-elevated border border-brand-border text-[11px] text-zinc-300">${escapeHTML(r.location)}</span>` : '',
+          r.contractor ? `<span class="px-2 py-0.5 rounded-md bg-orange-500/15 border border-orange-500/30 text-[11px] font-medium text-brand-accent">${escapeHTML(r.contractor)}</span>` : ''
+        ].filter(Boolean).join('');
+
+        return `
+          <article class="bg-brand-card border border-brand-border hover:border-zinc-700 rounded-2xl p-4 transition shadow-sm">
+            <div class="flex items-start justify-between gap-3">
+              <!-- Left column: Meta & Event -->
+              <div class="min-w-0 flex-1 space-y-1.5">
+                <div class="flex items-center gap-2 text-xs font-mono text-zinc-400">
+                  <span class="text-zinc-500">#${r.no}</span>
+                  <span>${r.year}/${r.month}/${r.day}</span>
+                  ${r.time ? `<span class="text-zinc-500">· ${escapeHTML(r.time)}</span>` : ''}
+                </div>
+
+                <h3 onclick="openFormModal('${r.id}')" class="text-base font-bold text-zinc-100 leading-snug cursor-pointer hover:text-brand-accent transition">
+                  ${escapeHTML(r.event)}
+                </h3>
+
+                ${badges ? `<div class="flex flex-wrap items-center gap-1.5 pt-0.5">${badges}</div>` : ''}
+
+                ${r.fee && String(r.fee) !== String(r.total) ? `<div class="text-[11px] font-mono text-zinc-400">基本費用: ${escapeHTML(r.fee)}</div>` : ''}
+                ${r.remark ? `<div class="text-xs text-zinc-400 bg-brand-elevated/70 rounded-lg px-2.5 py-1.5 mt-1">${escapeHTML(r.remark)}</div>` : ''}
+              </div>
+
+              <!-- Right column: Amount & Paid Quick Toggle -->
+              <div class="flex flex-col items-end shrink-0 gap-2">
+                <div class="text-lg font-mono font-bold ${amountColor}">
+                  ${amountDisplay}
+                </div>
+
+                <button
+                  type="button"
+                  onclick="openPaymentDateModal('${r.id}')"
+                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition active:scale-95 ${
+                    r.isPaid
+                      ? 'bg-emerald-950/70 border-emerald-700/60 text-emerald-300 hover:border-emerald-500'
+                      : 'bg-brand-elevated border-brand-border text-zinc-400 hover:border-brand-accent hover:text-brand-accent'
+                  }"
+                >
+                  ${r.isPaid ? `Paid${getCardPaidDateSuffix(r)}` : '標記已付款'}
+                </button>
+              </div>
+            </div>
+
+            <!-- Bottom subtle actions -->
+            <div class="mt-3 pt-2.5 border-t border-brand-border/60 flex items-center justify-between text-[11px] text-zinc-500">
+              <span>${r.isPaid ? `付款狀態：${escapeHTML(getFormattedPaidSummary(r))}` : '付款狀態：未收款'}</span>
+              <div class="flex items-center gap-3">
+                <button type="button" onclick="copySingleRecordTSV('${r.id}')" class="hover:text-zinc-200">複製單列TSV</button>
+                <button type="button" onclick="openFormModal('${r.id}')" class="text-zinc-300 hover:text-brand-accent font-medium">編輯</button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    // ==========================================
+    // 4. CALCULATIONS & FORM HELPERS
+    // ==========================================
+    function parseFeeExpression(feeStr) {
+      if (feeStr === null || feeStr === undefined) return null;
+      const str = String(feeStr).trim();
+      if (!str) return null;
+      const matches = str.match(/[+-]?\s*\$?\s*\d+(?:\.\d+)?/g);
+      if (!matches) return null;
+      let sum = 0;
+      matches.forEach(token => {
+        const cleaned = token.replace(/[\$\s]/g, '');
+        const num = Number(cleaned);
+        if (!isNaN(num)) sum += num;
+      });
+      return sum;
+    }
+
+    function recalculateTotal() {
+      const feeVal = document.getElementById('fieldFee').value;
+      const baseAmount = parseFeeExpression(feeVal);
+      const expSum = currentExpenses.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+
+      if (!isTotalManuallyOverridden) {
+        const totalInput = document.getElementById('fieldTotal');
+        if (baseAmount === null && expSum === 0) {
+          totalInput.value = '';
+        } else {
+          totalInput.value = (baseAmount || 0) + expSum;
+        }
+      }
+      updateCalcHint();
+    }
+
+    function updateCalcHint() {
+      const hintEl = document.getElementById('calcFormulaHint');
+      const feeVal = document.getElementById('fieldFee').value;
+      const baseAmount = parseFeeExpression(feeVal);
+      const expSum = currentExpenses.reduce((acc, item) => acc + (Number(item.amount) || 0), 0);
+
+      if (baseAmount === null && expSum === 0) {
+        hintEl.textContent = '尚未輸入金額';
+      } else {
+        hintEl.textContent = `基本 ${baseAmount || 0} + 雜費 ${expSum} = ${(baseAmount || 0) + expSum}`;
+      }
+    }
+
+    function markTotalManualOverride() {
+      isTotalManuallyOverridden = true;
+      document.getElementById('resetOverrideBtn').classList.remove('hidden');
+    }
+
+    function resetTotalOverride() {
+      isTotalManuallyOverridden = false;
+      document.getElementById('resetOverrideBtn').classList.add('hidden');
+      recalculateTotal();
+    }
+
+    function setFieldValue(id, val) {
+      document.getElementById(id).value = val;
+    }
+
+    function setFeeQuick(val) {
+      document.getElementById('fieldFee').value = val;
+      recalculateTotal();
+    }
+
+    function applyEventPreset(eventName, role, fee, contractor) {
+      document.getElementById('fieldEvent').value = eventName;
+      if (role) document.getElementById('fieldRole').value = role;
+      if (fee) document.getElementById('fieldFee').value = fee;
+      if (contractor) document.getElementById('fieldContractor').value = contractor;
+      recalculateTotal();
+    }
+
+    function updateDatePreview() {
+      const dateStr = document.getElementById('fieldDate').value;
+      const previewEl = document.getElementById('dateSplitPreview');
+      if (!dateStr) {
+        previewEl.textContent = 'Year: - | Month: - | Day: -';
+        return;
+      }
+      const [y, m, d] = dateStr.split('-').map(Number);
+      previewEl.textContent = `Year: ${y} | Month: ${m} | Day: ${d}`;
+    }
+
+    // Expenses management inside form
+    function addExpenseItem(label, amount, text) {
+      currentExpenses.push({ label, amount: Number(amount) || 0, text: text || `${label}$${amount}` });
+      syncExpensesToRemark();
+      renderExpenseTags();
+      recalculateTotal();
+    }
+
+    function addCustomExpense() {
+      const labelInput = document.getElementById('customExpLabel');
+      const amountInput = document.getElementById('customExpAmount');
+      const label = labelInput.value.trim() || '雜費';
+      const amount = Number(amountInput.value);
+      if (!amountInput.value || isNaN(amount)) {
+        showToast('請輸入有效雜費金額');
+        return;
+      }
+      addExpenseItem(label, amount, `${label}$${amount}`);
+      labelInput.value = '';
+      amountInput.value = '';
+    }
+
+    function removeExpenseItem(index) {
+      currentExpenses.splice(index, 1);
+      syncExpensesToRemark();
+      renderExpenseTags();
+      recalculateTotal();
+    }
+
+    function clearExpenses() {
+      currentExpenses = [];
+      syncExpensesToRemark();
+      renderExpenseTags();
+      recalculateTotal();
+    }
+
+    function syncExpensesToRemark() {
+      const remarkEl = document.getElementById('fieldRemark');
+      remarkEl.value = currentExpenses.map(e => e.text).join(' ');
+    }
+
+    function renderExpenseTags() {
+      const container = document.getElementById('expenseTagsContainer');
+      if (currentExpenses.length === 0) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = currentExpenses.map((exp, idx) => `
+        <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/30 text-xs text-orange-200">
+          <span>${escapeHTML(exp.text)}</span>
+          <button type="button" onclick="removeExpenseItem(${idx})" class="text-orange-300 hover:text-white font-bold">×</button>
+        </span>
+      `).join('');
+    }
+
+    // ==========================================
+    // 5. ADD / EDIT RECORD MODAL
+    // ==========================================
+    function openFormModal(editId = null, templateRecord = null) {
+      const modal = document.getElementById('formModal');
+      const form = document.getElementById('recordForm');
+      const deleteBtn = document.getElementById('deleteRecordBtn');
+
+      form.reset();
+      currentExpenses = [];
+      isTotalManuallyOverridden = false;
+      document.getElementById('resetOverrideBtn').classList.add('hidden');
+
+      if (editId) {
+        const rec = records.find(r => r.id === editId);
+        if (!rec) return;
+
+        document.getElementById('formModalTitle').textContent = `編輯工作記錄 #${rec.no}`;
+        document.getElementById('editId').value = rec.id;
+        deleteBtn.classList.remove('hidden');
+
+        document.getElementById('fieldNo').value = rec.no;
+        const isoDate = `${rec.year}-${String(rec.month).padStart(2, '0')}-${String(rec.day).padStart(2, '0')}`;
+        document.getElementById('fieldDate').value = isoDate;
+        document.getElementById('fieldTime').value = rec.time || '';
+        document.getElementById('fieldEvent').value = rec.event || '';
+        document.getElementById('fieldRole').value = rec.role || '';
+        document.getElementById('fieldLocation').value = rec.location || '';
+        document.getElementById('fieldContractor').value = rec.contractor || '';
+        document.getElementById('fieldFee').value = rec.fee || '';
+        document.getElementById('fieldRemark').value = rec.remark || '';
+
+        currentExpenses = Array.isArray(rec.expenses) ? JSON.parse(JSON.stringify(rec.expenses)) : [];
+        if (rec.total !== null && rec.total !== undefined && rec.total !== '') {
+          document.getElementById('fieldTotal').value = rec.total;
+          isTotalManuallyOverridden = true;
+          document.getElementById('resetOverrideBtn').classList.remove('hidden');
+        }
+
+        setPaidStatus(Boolean(rec.isPaid), rec.paidText, rec.payDateText);
+      } else {
+        // New Record (optionally pre-filled from templateRecord)
+        const maxNo = records.reduce((max, r) => Math.max(max, Number(r.no) || 0), 0);
+        document.getElementById('formModalTitle').textContent = templateRecord ? '複製新增工作記錄' : '新增工作記錄';
+        document.getElementById('editId').value = '';
+        deleteBtn.classList.add('hidden');
+
+        document.getElementById('fieldNo').value = maxNo + 1;
+        document.getElementById('fieldDate').value = getTodayISO();
+
+        if (templateRecord) {
+          document.getElementById('fieldTime').value = templateRecord.time || '';
+          document.getElementById('fieldEvent').value = templateRecord.event || '';
+          document.getElementById('fieldRole').value = templateRecord.role || '';
+          document.getElementById('fieldLocation').value = templateRecord.location || '';
+          document.getElementById('fieldContractor').value = templateRecord.contractor || '';
+          document.getElementById('fieldFee').value = templateRecord.fee || '';
+          document.getElementById('fieldRemark').value = templateRecord.remark || '';
+          currentExpenses = Array.isArray(templateRecord.expenses) ? JSON.parse(JSON.stringify(templateRecord.expenses)) : [];
+          if (templateRecord.total !== null && templateRecord.total !== undefined) {
+            document.getElementById('fieldTotal').value = templateRecord.total;
+          }
+        }
+
+        setPaidStatus(false, '', '');
+      }
+
+      renderFormContractorChips();
+      updateDatePreview();
+      renderExpenseTags();
+      updateCalcHint();
+      modal.classList.remove('hidden');
+    }
+
+    function closeFormModal() {
+      document.getElementById('formModal').classList.add('hidden');
+    }
+
+    function duplicateLatestRecord() {
+      if (records.length === 0) {
+        openFormModal();
+        return;
+      }
+      const sorted = [...records].sort((a, b) => (Number(b.no) || 0) - (Number(a.no) || 0));
+      openFormModal(null, sorted[0]);
+    }
+
+    // Paid Status controls
+    function setPaidStatus(paid, customPaidText = null, customPayDateText = null) {
+      formIsPaid = paid;
+      const btnUnpaid = document.getElementById('statusBtnUnpaid');
+      const btnPaid = document.getElementById('statusBtnPaid');
+      const detailsBox = document.getElementById('paidDetailsBox');
+      const pickerEl = document.getElementById('fieldPayDatePicker');
+      const payDateTextEl = document.getElementById('fieldPayDateText');
+      const paidTextEl = document.getElementById('fieldPaidText');
+
+      if (paid) {
+        btnPaid.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-zinc-950 transition';
+        btnUnpaid.className = 'px-3 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition';
+        detailsBox.classList.remove('hidden');
+
+        if (customPaidText !== null || customPayDateText !== null) {
+          paidTextEl.value = customPaidText || 'Paid';
+          payDateTextEl.value = customPayDateText || '';
+          const parsedISO = tryParseSpreadsheetDateToISO(customPayDateText || customPaidText);
+          pickerEl.value = parsedISO || '';
+        } else {
+          // Default to today's date when toggling to Paid
+          const todayISO = getTodayISO();
+          pickerEl.value = todayISO;
+          payDateTextEl.value = formatISOToSpreadsheetDate(todayISO);
+          if (!paidTextEl.value.trim()) {
+            paidTextEl.value = 'Paid';
+          }
+        }
+      } else {
+        btnUnpaid.className = 'px-3 py-1 rounded-md text-xs font-bold bg-brand-accent text-zinc-950 transition';
+        btnPaid.className = 'px-3 py-1 rounded-md text-xs font-medium text-zinc-400 hover:text-zinc-200 transition';
+        detailsBox.classList.add('hidden');
+      }
+    }
+
+    function onFormPayDatePicked() {
+      const isoVal = document.getElementById('fieldPayDatePicker').value;
+      const payDateTextEl = document.getElementById('fieldPayDateText');
+      const paidTextEl = document.getElementById('fieldPaidText');
+      if (isoVal) {
+        payDateTextEl.value = formatISOToSpreadsheetDate(isoVal);
+        if (!paidTextEl.value.trim()) {
+          paidTextEl.value = 'Paid';
+        }
+      } else {
+        payDateTextEl.value = '';
+      }
+    }
+
+    function fillTodayPaidDate() {
+      const todayISO = getTodayISO();
+      document.getElementById('fieldPayDatePicker').value = todayISO;
+      document.getElementById('fieldPayDateText').value = formatISOToSpreadsheetDate(todayISO);
+      if (!document.getElementById('fieldPaidText').value.trim()) {
+        document.getElementById('fieldPaidText').value = 'Paid';
+      }
+    }
+
+    function clearFormPayDate() {
+      document.getElementById('fieldPayDatePicker').value = '';
+      document.getElementById('fieldPayDateText').value = '';
+      document.getElementById('fieldPaidText').value = 'Paid';
+    }
+
+    // Save & Delete Record
+    function saveRecord(e) {
+      e.preventDefault();
+      const editId = document.getElementById('editId').value;
+      const dateStr = document.getElementById('fieldDate').value;
+      const [year, month, day] = dateStr.split('-').map(Number);
+
+      const totalRaw = document.getElementById('fieldTotal').value.trim();
+      const totalVal = totalRaw === '' ? null : Number(totalRaw);
+
+      const recordObj = {
+        id: editId || `rec_${Date.now()}`,
+        no: Number(document.getElementById('fieldNo').value) || 1,
+        year,
+        month,
+        day,
+        time: document.getElementById('fieldTime').value.trim(),
+        event: document.getElementById('fieldEvent').value.trim(),
+        role: document.getElementById('fieldRole').value.trim(),
+        location: document.getElementById('fieldLocation').value.trim(),
+        fee: document.getElementById('fieldFee').value.trim(),
+        total: totalVal,
+        contractor: document.getElementById('fieldContractor').value.trim(),
+        isPaid: formIsPaid,
+        paidText: formIsPaid ? (document.getElementById('fieldPaidText').value.trim() || 'Paid') : '',
+        payDateText: formIsPaid ? document.getElementById('fieldPayDateText').value.trim() : '',
+        remark: document.getElementById('fieldRemark').value.trim(),
+        expenses: currentExpenses
+      };
+
+      if (editId) {
+        const idx = records.findIndex(r => r.id === editId);
+        if (idx !== -1) records[idx] = recordObj;
+        showToast(`已更新記錄 #${recordObj.no}`);
+      } else {
+        records.unshift(recordObj);
+        showToast(`已新增記錄 #${recordObj.no}`);
+      }
+
+      saveToStorage();
+      closeFormModal();
+      refreshUI();
+    }
+
+    function deleteCurrentRecord() {
+      const editId = document.getElementById('editId').value;
+      if (!editId) return;
+      const target = records.find(r => r.id === editId);
+
+      openConfirmModal(
+        '刪除工作記錄',
+        `確定要永久刪除 #${target ? target.no : ''} ${target ? target.event : ''} 嗎？此操作無法復原。`,
+        () => {
+          records = records.filter(r => r.id !== editId);
+          saveToStorage();
+          closeFormModal();
+          refreshUI();
+          showToast('已刪除該筆記錄');
+        }
+      );
+    }
+
+    // ==========================================
+    // 5B. PAYMENT DATE POPUP MODAL FOR LIST CARDS
+    // ==========================================
+    function openPaymentDateModal(id) {
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+
+      document.getElementById('payModalRecordId').value = rec.id;
+      document.getElementById('payModalTitle').textContent = rec.isPaid ? '修改付款日期 / 狀態' : '標記為已付款';
+      document.getElementById('payModalSubtitle').textContent = `#${rec.no} ${rec.event}`;
+
+      const existingISO = tryParseSpreadsheetDateToISO(rec.payDateText || rec.paidText);
+      document.getElementById('payModalDateInput').value = existingISO || getTodayISO();
+
+      const unpaidBtn = document.getElementById('payModalMarkUnpaidBtn');
+      unpaidBtn.classList.toggle('hidden', !rec.isPaid);
+
+      document.getElementById('paymentDateModal').classList.remove('hidden');
+    }
+
+    function closePaymentDateModal() {
+      document.getElementById('paymentDateModal').classList.add('hidden');
+    }
+
+    function setPayModalToday() {
+      document.getElementById('payModalDateInput').value = getTodayISO();
+    }
+
+    function confirmPaymentWithDate(includeDate) {
+      const id = document.getElementById('payModalRecordId').value;
+      const idx = records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+
+      const rec = records[idx];
+      const dateISO = document.getElementById('payModalDateInput').value;
+
+      rec.isPaid = true;
+      rec.paidText = 'Paid';
+
+      if (includeDate && dateISO) {
+        const formatted = formatISOToSpreadsheetDate(dateISO);
+        rec.payDateText = formatted;
+        showToast(`#${rec.no} 已標記 Paid (${formatted})`);
+      } else {
+        rec.payDateText = '';
+        showToast(`#${rec.no} 已標記為 Paid`);
+      }
+
+      saveToStorage();
+      closePaymentDateModal();
+      applyFilters();
+    }
+
+    function markRecordUnpaidFromModal() {
+      const id = document.getElementById('payModalRecordId').value;
+      const idx = records.findIndex(r => r.id === id);
+      if (idx === -1) return;
+
+      const rec = records[idx];
+      rec.isPaid = false;
+      rec.paidText = '';
+      rec.payDateText = '';
+
+      saveToStorage();
+      closePaymentDateModal();
+      applyFilters();
+      showToast(`#${rec.no} 已重設為未收款`);
+    }
+
+    // ==========================================
+    // 5C. CUSTOM CONTRACTOR PRESETS MANAGER
+    // ==========================================
+    function openContractorManager() {
+      renderContractorPresetList();
+      document.getElementById('contractorManagerModal').classList.remove('hidden');
+    }
+
+    function closeContractorManager() {
+      document.getElementById('contractorManagerModal').classList.add('hidden');
+      refreshUI();
+    }
+
+    function renderContractorPresetList() {
+      const listEl = document.getElementById('contractorPresetList');
+      if (contractorPresets.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-zinc-500 text-center py-4">尚未設定任何預設合作單位，請在上方輸入新增。</p>`;
+        return;
+      }
+
+      listEl.innerHTML = contractorPresets.map((name, idx) => `
+        <div class="flex items-center gap-2 bg-brand-elevated border border-brand-border rounded-xl px-3 py-2">
+          <span class="text-xs font-mono text-zinc-500 w-5">${idx + 1}.</span>
+          <input
+            type="text"
+            value="${escapeHTML(name)}"
+            onchange="renameContractorPreset(${idx}, this.value)"
+            class="flex-1 bg-transparent text-sm font-medium text-zinc-100 focus:outline-none focus:text-brand-accent"
+          />
+          <div class="flex items-center gap-1 shrink-0">
+            <button type="button" onclick="moveContractorPreset(${idx}, -1)" ${idx === 0 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30">↑</button>
+            <button type="button" onclick="moveContractorPreset(${idx}, 1)" ${idx === contractorPresets.length - 1 ? 'disabled' : ''} class="px-2 py-1 rounded bg-brand-card text-[11px] text-zinc-400 hover:text-zinc-100 disabled:opacity-30">↓</button>
+            <button type="button" onclick="deleteContractorPreset(${idx})" class="px-2 py-1 rounded bg-red-950/60 text-[11px] text-red-300 hover:bg-red-900/70">刪除</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function addContractorPreset() {
+      const input = document.getElementById('newContractorInput');
+      const val = input.value.trim();
+      if (!val) {
+        showToast('請輸入合作單位名稱');
+        return;
+      }
+      if (contractorPresets.includes(val)) {
+        showToast('此合作單位已存在於預設清單');
+        return;
+      }
+      contractorPresets.push(val);
+      saveContractorsToStorage();
+      input.value = '';
+      renderContractorPresetList();
+      refreshUI();
+      showToast(`已新增合作單位「${val}」`);
+    }
+
+    function renameContractorPreset(index, newName) {
+      const trimmed = newName.trim();
+      if (!trimmed) {
+        renderContractorPresetList();
+        return;
+      }
+      const oldName = contractorPresets[index];
+      contractorPresets[index] = trimmed;
+      if (selectedContractor === oldName) {
+        selectedContractor = trimmed;
+      }
+      saveContractorsToStorage();
+      renderContractorPresetList();
+      refreshUI();
+      showToast(`已更新為「${trimmed}」`);
+    }
+
+    function moveContractorPreset(index, direction) {
+      const targetIndex = index + direction;
+      if (targetIndex < 0 || targetIndex >= contractorPresets.length) return;
+      const temp = contractorPresets[index];
+      contractorPresets[index] = contractorPresets[targetIndex];
+      contractorPresets[targetIndex] = temp;
+      saveContractorsToStorage();
+      renderContractorPresetList();
+      refreshUI();
+    }
+
+    function deleteContractorPreset(index) {
+      const removed = contractorPresets.splice(index, 1)[0];
+      if (selectedContractor === removed) {
+        selectedContractor = 'ALL';
+      }
+      saveContractorsToStorage();
+      renderContractorPresetList();
+      refreshUI();
+      showToast(`已移除「${removed}」`);
+    }
+
+    function resetDefaultContractors() {
+      contractorPresets = [...DEFAULT_CONTRACTORS];
+      selectedContractor = 'ALL';
+      saveContractorsToStorage();
+      renderContractorPresetList();
+      refreshUI();
+      showToast('已恢復預設合作單位');
+    }
+
+    // ==========================================
+    // 6. SPREADSHEET EXPORT & CLIPBOARD SYNC
+    // ==========================================
+    // Column Order: No. | Year | Month | Day | Time | Event | 崗位 | Location | $ | Total$ | 合作單位 | Paid | Pay date | Remark
+    function recordToRowArray(r) {
+      return [
+        r.no ?? '',
+        r.year ?? '',
+        r.month ?? '',
+        r.day ?? '',
+        r.time ?? '',
+        r.event ?? '',
+        r.role ?? '',
+        r.location ?? '',
+        r.fee ?? '',
+        r.total !== null && r.total !== undefined ? r.total : '',
+        r.contractor ?? '',
+        r.paidText ?? '',
+        r.payDateText ?? '',
+        r.remark ?? ''
+      ];
+    }
+
+    function openExportModal() {
+      const filtered = getFilteredRecords();
+      document.getElementById('exportCountLabel').textContent = filtered.length;
+      document.getElementById('exportModal').classList.remove('hidden');
+    }
+
+    function closeExportModal() {
+      document.getElementById('exportModal').classList.add('hidden');
+    }
+
+    function copyFilteredTSV() {
+      const filtered = getFilteredRecords();
+      if (filtered.length === 0) {
+        showToast('目前沒有可複製的記錄');
+        return;
+      }
+
+      // Sort ascending by No. for clean spreadsheet pasting
+      const sortedForSheet = [...filtered].sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
+      const tsvLines = sortedForSheet.map(r =>
+        recordToRowArray(r)
+          .map(cell => String(cell).replace(/[\t\r\n]+/g, ' '))
+          .join('\t')
+      );
+
+      copyTextToClipboard(tsvLines.join('\n'));
+      showToast(`已複製 ${sortedForSheet.length} 列 TSV，可直接貼上試算表`);
+      closeExportModal();
+    }
+
+    function copySingleRecordTSV(id) {
+      const rec = records.find(r => r.id === id);
+      if (!rec) return;
+      const line = recordToRowArray(rec)
+        .map(cell => String(cell).replace(/[\t\r\n]+/g, ' '))
+        .join('\t');
+      copyTextToClipboard(line);
+      showToast(`已複製 #${rec.no} 試算表列 (TSV)`);
+    }
+
+    function copyPlainTextSummary() {
+      const filtered = getFilteredRecords();
+      if (filtered.length === 0) {
+        showToast('目前沒有可複製的記錄');
+        return;
+      }
+
+      const sorted = [...filtered].sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
+      let totalSum = 0;
+      let unpaidSum = 0;
+
+      const lines = sorted.map(r => {
+        const amt = getEffectiveNumericAmount(r);
+        totalSum += amt;
+        if (!r.isPaid) unpaidSum += amt;
+
+        const dateStr = `${r.year}/${r.month}/${r.day}`;
+        const meta = [r.role, r.location, r.contractor].filter(Boolean).join(' / ');
+        const amtStr = (r.total !== null && r.total !== '' && !isNaN(Number(r.total))) || parseFeeExpression(r.fee) !== null
+          ? `$${amt}`
+          : (r.fee || '待定');
+        const statusStr = r.isPaid ? `[已收]` : `[未收]`;
+        const remarkStr = r.remark ? ` (${r.remark})` : '';
+
+        return `#${r.no} ${dateStr} ${r.event}${meta ? ` [${meta}]` : ''} - ${amtStr} ${statusStr}${remarkStr}`;
+      });
+
+      const header = `【Ball Chan｜工作帳務明細】共 ${sorted.length} 單`;
+      const footer = `總金額：${formatCurrency(totalSum)}｜未收款：${formatCurrency(unpaidSum)}`;
+      const fullText = [header, '--------------------', ...lines, '--------------------', footer].join('\n');
+
+      copyTextToClipboard(fullText);
+      showToast('已複製純文字帳務摘要');
+      closeExportModal();
+    }
+
+    function downloadCSV() {
+      const filtered = getFilteredRecords();
+      if (filtered.length === 0) {
+        showToast('目前沒有可匯出的記錄');
+        return;
+      }
+
+      const headers = ['No.', 'Year', 'Month', 'Day', 'Time', 'Event', '崗位', 'Location', '$', 'Total$', '合作單位', 'Paid', 'Pay date', 'Remark'];
+      const sorted = [...filtered].sort((a, b) => (Number(a.no) || 0) - (Number(b.no) || 0));
+
+      const escapeCSV = (val) => {
+        const s = String(val ?? '');
+        if (s.includes('"') || s.includes(',') || s.includes('\n')) {
+          return `"${s.replace(/"/g, '""')}"`;
+        }
+        return s;
+      };
+
+      const rows = [
+        headers.map(escapeCSV).join(','),
+        ...sorted.map(r => recordToRowArray(r).map(escapeCSV).join(','))
+      ];
+
+      // Add UTF-8 BOM so Excel opens Chinese characters properly
+      const csvContent = '\uFEFF' + rows.join('\n');
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BallChan_工作帳務_${getTodayISO()}.csv`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showToast('CSV 檔案已開始下載');
+      closeExportModal();
+    }
+
+    function downloadJSONBackup() {
+      const blob = new Blob([JSON.stringify(records, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `BallChan_備份_${getTodayISO()}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('已下載 JSON 備份檔案');
+    }
+
+    function restoreJSONBackup(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!Array.isArray(parsed)) throw new Error('Invalid format');
+          records = parsed;
+          saveToStorage();
+          refreshUI();
+          closeExportModal();
+          showToast(`成功還原 ${records.length} 筆工作記錄`);
+        } catch (err) {
+          showToast('還原失敗：JSON 檔案格式不正確');
+        }
+      };
+      reader.readAsText(file);
+      event.target.value = '';
+    }
+
+    function resetToSampleData() {
+      closeExportModal();
+      openConfirmModal(
+        '重設範例資料',
+        '確定要清除目前所有記錄，並恢復為初始試算表範例資料嗎？建議先下載 JSON 備份。',
+        () => {
+          records = [...SAMPLE_RECORDS];
+          saveToStorage();
+          refreshUI();
+          showToast('已恢復為初始範例資料');
+        }
+      );
+    }
+
+    // ==========================================
+    // 7. HELPERS & UI UTILITIES
+    // ==========================================
+    function getEffectiveNumericAmount(r) {
+      if (r.total !== null && r.total !== undefined && r.total !== '' && !isNaN(Number(r.total))) {
+        return Number(r.total);
+      }
+      const parsedFee = parseFeeExpression(r.fee);
+      return parsedFee !== null ? parsedFee : 0;
+    }
+
+    function formatCurrency(num) {
+      const n = Number(num) || 0;
+      const sign = n < 0 ? '-' : '';
+      return `${sign}$${Math.abs(n).toLocaleString('en-US')}`;
+    }
+
+    function getTodayISO() {
+      const now = new Date();
+      const y = now.getFullYear();
+      const m = String(now.getMonth() + 1).padStart(2, '0');
+      const d = String(now.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    // Convert YYYY-MM-DD -> D/M/YYYY (matching spreadsheet style like 6/3/2025)
+    function formatISOToSpreadsheetDate(isoStr) {
+      if (!isoStr || !isoStr.includes('-')) return isoStr || '';
+      const [y, m, d] = isoStr.split('-').map(Number);
+      if (!y || !m || !d) return isoStr;
+      return `${d}/${m}/${y}`;
+    }
+
+    // Parse strings like "6/3/2025", "Paid 6/3/2025", or "2025-03-06" into YYYY-MM-DD
+    function tryParseSpreadsheetDateToISO(str) {
+      if (!str) return '';
+      const s = String(str).trim();
+      const isoMatch = s.match(/(\d{4})-(\d{1,2})-(\d{1,2})/);
+      if (isoMatch) {
+        return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
+      }
+      const dmyMatch = s.match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/);
+      if (dmyMatch) {
+        return `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`;
+      }
+      return '';
+    }
+
+    function getCardPaidDateSuffix(r) {
+      const raw = [r.payDateText, r.paidText].find(v => v && v.toLowerCase() !== 'paid');
+      if (!raw) return '';
+      const cleaned = raw.replace(/^paid\s*/i, '').trim();
+      return cleaned ? ` · ${escapeHTML(cleaned)}` : '';
+    }
+
+    function getFormattedPaidSummary(r) {
+      const parts = [];
+      if (r.paidText) parts.push(r.paidText);
+      if (r.payDateText && r.payDateText.toLowerCase() !== 'paid') {
+        parts.push(`日期: ${r.payDateText}`);
+      } else if (r.payDateText && !r.paidText) {
+        parts.push(r.payDateText);
+      }
+      return parts.join(' / ') || 'Paid';
+    }
+
+    function escapeHTML(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function copyTextToClipboard(text) {
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      textarea.setSelectionRange(0, 99999);
+      try {
+        document.execCommand('copy');
+      } catch (err) {
+        console.error('Copy failed', err);
+      }
+      document.body.removeChild(textarea);
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toastText').textContent = msg;
+      toast.classList.remove('opacity-0', '-translate-y-2');
+      toast.classList.add('opacity-100', 'translate-y-0');
+
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        toast.classList.remove('opacity-100', 'translate-y-0');
+        toast.classList.add('opacity-0', '-translate-y-2');
+      }, 2400);
+    }
+
+    let confirmCallback = null;
+    function openConfirmModal(title, message, onConfirm) {
+      document.getElementById('confirmTitle').textContent = title;
+      document.getElementById('confirmMessage').textContent = message;
+      confirmCallback = onConfirm;
+      document.getElementById('confirmModal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirmModal').classList.add('hidden');
+      confirmCallback = null;
+    }
+
+    document.getElementById('confirmActionBtn').onclick = () => {
+      if (confirmCallback) confirmCallback();
+      closeConfirmModal();
+    };
+
+    // Start App
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
