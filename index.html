@@ -6,12 +6,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="Ball Chan 帳務" />
-  <meta name="theme-color" content="#0a0a0a" />
+  <meta name="theme-color" content="#0D0E12" />
   <title>Ball Chan｜攝影工作與帳務記錄</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;700&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700;900&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <script>
     tailwind.config = {
       darkMode: 'class',
@@ -23,13 +23,15 @@
           },
           colors: {
             brand: {
-              bg: '#09090b',
-              card: '#121215',
-              elevated: '#1a1a1f',
-              border: '#27272a',
-              accent: '#f97316',
-              accentHover: '#ea580c',
-              accentSoft: 'rgba(249, 115, 22, 0.14)',
+              bg: '#0D0E12',
+              card: '#16181F',
+              elevated: '#20232D',
+              border: '#2C303D',
+              cream: '#F5F3EE',
+              creamSub: '#E8E4DA',
+              accent: '#F5B400',
+              accentHover: '#FFCA28',
+              accentSoft: 'rgba(245, 180, 0, 0.16)',
             }
           }
         }
@@ -42,8 +44,8 @@
       box-sizing: border-box;
     }
     body {
-      background-color: #09090b;
-      color: #f4f4f5;
+      background-color: #0D0E12;
+      color: #F4F4F6;
       font-family: 'Inter', 'Noto Sans TC', sans-serif;
       overscroll-behavior-y: contain;
       padding-bottom: env(safe-area-inset-bottom, 20px);
@@ -54,10 +56,10 @@
       height: 4px;
     }
     ::-webkit-scrollbar-track {
-      background: #09090b;
+      background: #0D0E12;
     }
     ::-webkit-scrollbar-thumb {
-      background: #27272a;
+      background: #2C303D;
       border-radius: 9999px;
     }
     .no-scrollbar::-webkit-scrollbar {
@@ -68,7 +70,7 @@
       scrollbar-width: none;
     }
     input[type="date"]::-webkit-calendar-picker-indicator {
-      filter: invert(1) opacity(0.6);
+      filter: invert(1) opacity(0.75);
     }
     .safe-top {
       padding-top: max(12px, env(safe-area-inset-top));
@@ -76,26 +78,31 @@
     .safe-bottom {
       padding-bottom: max(16px, env(safe-area-inset-bottom));
     }
+    .gold-glow {
+      box-shadow: 0 10px 28px -6px rgba(245, 180, 0, 0.35);
+    }
   </style>
 </head>
-<body class="min-h-screen flex flex-col antialiased selection:bg-brand-accent selection:text-white">
+<body class="min-h-screen flex flex-col antialiased selection:bg-brand-accent selection:text-zinc-950">
 
   <!-- Top Header -->
-  <header class="sticky top-0 z-30 bg-brand-bg/90 backdrop-blur-md border-b border-brand-border safe-top">
+  <header class="sticky top-0 z-30 bg-brand-bg/92 backdrop-blur-md border-b border-brand-border/80 safe-top">
     <div class="max-w-2xl mx-auto px-4 py-3 flex items-center justify-between">
-      <div class="flex items-center gap-2.5">
-        <div class="w-2.5 h-6 bg-brand-accent rounded-sm"></div>
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-2xl bg-brand-accent text-zinc-950 font-mono font-extrabold text-sm flex items-center justify-center shadow-md shadow-amber-500/20">
+          BC
+        </div>
         <div>
-          <h1 class="text-base font-bold tracking-wider text-zinc-100 leading-none">Ball Chan</h1>
-          <p class="text-[11px] text-zinc-400 tracking-widest mt-1 uppercase">Photography Ledger</p>
+          <h1 class="text-base font-extrabold tracking-wide text-white leading-none">Ball Chan</h1>
+          <p class="text-[10px] font-semibold text-brand-accent tracking-[0.18em] mt-1 uppercase">Photography Ledger</p>
         </div>
       </div>
 
       <div class="flex items-center gap-2">
-        <button onclick="openExportModal()" class="px-3 py-2 rounded-lg bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 active:scale-95 transition">
+        <button onclick="openExportModal()" class="px-3.5 py-2 rounded-full bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-semibold text-zinc-100 active:scale-95 transition">
           匯出 / 同步
         </button>
-        <button onclick="openFormModal()" class="px-3.5 py-2 rounded-lg bg-brand-accent hover:bg-brand-accentHover text-xs font-bold text-zinc-950 tracking-wide active:scale-95 transition shadow-lg shadow-orange-500/15">
+        <button onclick="openFormModal()" class="px-4 py-2 rounded-full bg-brand-accent hover:bg-brand-accentHover text-xs font-extrabold text-zinc-950 tracking-wide active:scale-95 transition gold-glow">
           + 新增記錄
         </button>
       </div>
@@ -105,43 +112,58 @@
   <!-- Main Content -->
   <main class="flex-1 max-w-2xl w-full mx-auto px-4 pt-4 pb-24 space-y-4">
 
-    <!-- Financial Summary Dashboard -->
-    <section class="bg-brand-card border border-brand-border rounded-2xl p-4 shadow-xl">
+    <!-- Financial Summary Dashboard (High-contrast Cream & Taxi Gold Card inspired by reference UI) -->
+    <section class="bg-brand-cream text-zinc-950 rounded-[28px] p-4 sm:p-5 shadow-2xl border border-white/40 relative overflow-hidden">
       <div class="flex items-center justify-between mb-3">
-        <span class="text-xs font-medium text-zinc-400 tracking-wider uppercase" id="dashboardScopeLabel">篩選範圍統計</span>
-        <span class="text-xs font-mono text-zinc-400" id="statCount">0 單</span>
+        <div class="flex items-center gap-2">
+          <span class="w-2.5 h-2.5 rounded-full bg-brand-accent ring-4 ring-brand-accent/25"></span>
+          <span class="text-xs font-extrabold text-zinc-800 tracking-wider uppercase" id="dashboardScopeLabel">篩選範圍帳務總覽</span>
+        </div>
+        <span class="px-2.5 py-0.5 rounded-full bg-zinc-950 text-brand-accent text-[11px] font-mono font-bold" id="statCount">0 單</span>
       </div>
 
-      <div class="grid grid-cols-3 gap-2.5">
-        <!-- Total -->
-        <div class="bg-brand-elevated/80 border border-brand-border/80 rounded-xl p-3">
-          <div class="text-[11px] text-zinc-400 mb-1">總金額 Total$</div>
-          <div class="text-base sm:text-lg font-mono font-bold text-zinc-100 truncate" id="statTotal">$0</div>
+      <!-- Primary Highlight Row -->
+      <div class="bg-white/90 rounded-2xl p-3.5 mb-2.5 border border-zinc-200/80 flex items-center justify-between">
+        <div>
+          <div class="text-[11px] font-bold text-zinc-500 uppercase tracking-wider">總金額 Total$</div>
+          <div class="text-2xl sm:text-3xl font-mono font-extrabold text-zinc-950 tracking-tight mt-0.5" id="statTotal">$0</div>
         </div>
+        <div class="w-10 h-10 rounded-2xl bg-zinc-950 text-brand-accent flex items-center justify-center font-mono font-extrabold text-sm">
+          HK$
+        </div>
+      </div>
+
+      <!-- Secondary Split Row: Paid & Unpaid -->
+      <div class="grid grid-cols-2 gap-2.5">
         <!-- Paid -->
-        <div class="bg-brand-elevated/80 border border-brand-border/80 rounded-xl p-3">
-          <div class="text-[11px] text-emerald-400/90 mb-1">已收款 Paid</div>
-          <div class="text-base sm:text-lg font-mono font-bold text-emerald-400 truncate" id="statPaid">$0</div>
-        </div>
-        <!-- Unpaid -->
-        <button onclick="toggleUnpaidOnly()" id="unpaidCardBtn" class="text-left bg-brand-elevated/80 border border-brand-border/80 hover:border-brand-accent/60 rounded-xl p-3 transition">
+        <div class="bg-zinc-950 text-white rounded-2xl p-3.5 border border-zinc-800">
           <div class="flex items-center justify-between mb-1">
-            <span class="text-[11px] text-brand-accent">待收數 Pending</span>
+            <span class="text-[11px] font-semibold text-zinc-400">已收款 Paid</span>
+            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
           </div>
-          <div class="text-base sm:text-lg font-mono font-bold text-brand-accent truncate" id="statUnpaid">$0</div>
+          <div class="text-base sm:text-lg font-mono font-extrabold text-emerald-400 truncate" id="statPaid">$0</div>
+        </div>
+
+        <!-- Unpaid (Taxi Gold Card) -->
+        <button onclick="toggleUnpaidOnly()" id="unpaidCardBtn" class="text-left bg-brand-accent hover:bg-brand-accentHover text-zinc-950 rounded-2xl p-3.5 border-2 border-transparent transition active:scale-[0.98] shadow-md">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-extrabold text-zinc-900">待收數 Pending</span>
+            <span class="text-[10px] font-bold bg-zinc-950/15 px-1.5 py-0.5 rounded-full">篩選</span>
+          </div>
+          <div class="text-base sm:text-lg font-mono font-extrabold text-zinc-950 truncate" id="statUnpaid">$0</div>
         </button>
       </div>
     </section>
 
     <!-- Filters Bar -->
-    <section class="space-y-2.5">
+    <section class="bg-brand-card border border-brand-border rounded-[24px] p-3.5 space-y-2.5 shadow-lg">
       <!-- Year, Month, Status Selects -->
       <div class="grid grid-cols-3 gap-2">
-        <select id="filterYear" onchange="applyFilters()" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-brand-accent">
+        <select id="filterYear" onchange="applyFilters()" class="w-full bg-brand-elevated border border-brand-border rounded-full px-3.5 py-2 text-xs font-semibold text-zinc-100 focus:outline-none focus:border-brand-accent">
           <option value="ALL">全部年份</option>
         </select>
 
-        <select id="filterMonth" onchange="applyFilters()" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-brand-accent">
+        <select id="filterMonth" onchange="applyFilters()" class="w-full bg-brand-elevated border border-brand-border rounded-full px-3.5 py-2 text-xs font-semibold text-zinc-100 focus:outline-none focus:border-brand-accent">
           <option value="ALL">全部月份</option>
           <option value="1">1 月</option>
           <option value="2">2 月</option>
@@ -157,7 +179,7 @@
           <option value="12">12 月</option>
         </select>
 
-        <select id="filterStatus" onchange="applyFilters()" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2.5 text-xs font-medium text-zinc-200 focus:outline-none focus:border-brand-accent">
+        <select id="filterStatus" onchange="applyFilters()" class="w-full bg-brand-elevated border border-brand-border rounded-full px-3.5 py-2 text-xs font-semibold text-zinc-100 focus:outline-none focus:border-brand-accent">
           <option value="ALL">全部狀態</option>
           <option value="UNPAID">未收款</option>
           <option value="PAID">已付款 Paid</option>
@@ -165,38 +187,38 @@
       </div>
 
       <!-- Contractor Pills (合作單位) & Search -->
-      <div class="flex items-center gap-2">
-        <div class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar pb-1" id="contractorFilterBar">
+      <div class="flex items-center gap-2 pt-0.5">
+        <div class="flex-1 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5" id="contractorFilterBar">
           <!-- Dynamically populated -->
         </div>
-        <button onclick="openContractorManager()" class="shrink-0 px-2.5 py-1.5 mb-1 rounded-full bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-[11px] font-medium text-zinc-300 transition">
+        <button onclick="openContractorManager()" class="shrink-0 px-3 py-1.5 rounded-full bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-[11px] font-semibold text-brand-accent transition">
           編輯單位
         </button>
       </div>
 
       <div class="relative">
-        <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="搜尋活動名稱、地點、備註或金額..." class="w-full bg-brand-card border border-brand-border rounded-xl pl-3.5 pr-9 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
-        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-xs text-zinc-400 hover:text-zinc-200 px-1.5 py-0.5">清除</button>
+        <input type="text" id="filterSearch" oninput="applyFilters()" placeholder="搜尋活動名稱、地點、備註或金額..." class="w-full bg-brand-elevated border border-brand-border rounded-full pl-4 pr-12 py-2.5 text-xs text-zinc-100 placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+        <button id="clearSearchBtn" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-[11px] font-semibold text-brand-accent hover:text-white px-2 py-0.5 rounded-full bg-brand-card">清除</button>
       </div>
     </section>
 
     <!-- Quick Action Bar -->
-    <div class="flex items-center justify-between pt-1">
+    <div class="flex items-center justify-between px-1">
       <div class="flex items-center gap-2">
-        <button onclick="duplicateLatestRecord()" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-brand-elevated border border-brand-border text-xs text-zinc-300 active:scale-95 transition">
+        <button onclick="duplicateLatestRecord()" class="px-3.5 py-1.5 rounded-full bg-brand-card hover:bg-brand-elevated border border-brand-border text-xs font-medium text-zinc-200 active:scale-95 transition">
           複製上一筆新增
         </button>
-        <button onclick="copyFilteredTSV()" class="px-3 py-1.5 rounded-lg bg-brand-card hover:bg-brand-elevated border border-brand-border text-xs text-brand-accent font-medium active:scale-95 transition">
+        <button onclick="copyFilteredTSV()" class="px-3.5 py-1.5 rounded-full bg-brand-accentSoft hover:bg-brand-accent/25 border border-brand-accent/40 text-xs text-brand-accent font-bold active:scale-95 transition">
           複製試算表 (TSV)
         </button>
       </div>
-      <button onclick="toggleSortOrder()" id="sortOrderBtn" class="text-xs text-zinc-400 hover:text-zinc-200 px-2 py-1">
+      <button onclick="toggleSortOrder()" id="sortOrderBtn" class="text-xs font-medium text-zinc-400 hover:text-brand-accent px-2.5 py-1 rounded-full bg-brand-card border border-brand-border/60">
         排序：新至舊
       </button>
     </div>
 
     <!-- Records List -->
-    <section id="recordsContainer" class="space-y-2.5">
+    <section id="recordsContainer" class="space-y-3">
       <!-- Cards injected via JS -->
     </section>
 
@@ -204,21 +226,21 @@
 
   <!-- Floating Bottom Quick Add Button (Mobile thumb friendly) -->
   <div class="fixed bottom-5 right-5 z-20 sm:hidden">
-    <button onclick="openFormModal()" aria-label="新增工作記錄" class="w-14 h-14 rounded-full bg-brand-accent text-zinc-950 font-bold text-2xl shadow-2xl shadow-orange-500/30 flex items-center justify-center active:scale-90 transition">
+    <button onclick="openFormModal()" aria-label="新增工作記錄" class="w-14 h-14 rounded-full bg-brand-accent text-zinc-950 font-extrabold text-2xl gold-glow flex items-center justify-center active:scale-90 transition border-2 border-zinc-950">
       +
     </button>
   </div>
 
   <!-- ADD / EDIT MODAL -->
   <div id="formModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-2xl max-h-[92vh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-2xl max-h-[92vh] rounded-t-[32px] sm:rounded-[28px] flex flex-col overflow-hidden shadow-2xl">
       <!-- Modal Header -->
       <div class="px-5 py-4 border-b border-brand-border flex items-center justify-between bg-brand-card shrink-0">
         <div>
-          <h2 class="text-base font-bold text-zinc-100" id="formModalTitle">新增工作記錄</h2>
+          <h2 class="text-base font-extrabold text-white" id="formModalTitle">新增工作記錄</h2>
           <p class="text-[11px] text-zinc-400 mt-0.5">點擊下方標籤可快速填入試算表欄位</p>
         </div>
-        <button onclick="closeFormModal()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300 hover:text-white">
+        <button onclick="closeFormModal()" class="px-3.5 py-1.5 rounded-full bg-brand-elevated border border-brand-border text-xs font-semibold text-zinc-300 hover:text-white">
           關閉
         </button>
       </div>
@@ -230,28 +252,28 @@
         <!-- Row 1: No. & Date -->
         <div class="grid grid-cols-3 gap-3">
           <div>
-            <label class="block text-xs font-medium text-zinc-400 mb-1.5">No. 編號</label>
-            <input type="number" id="fieldNo" required class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3 py-2.5 text-sm font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">No. 編號</label>
+            <input type="number" id="fieldNo" required class="w-full bg-brand-elevated border border-brand-border rounded-2xl px-3.5 py-2.5 text-sm font-mono font-bold text-white focus:outline-none focus:border-brand-accent" />
           </div>
           <div class="col-span-2">
-            <label class="block text-xs font-medium text-zinc-400 mb-1.5">日期 (自動拆分 Year / Month / Day)</label>
-            <input type="date" id="fieldDate" required onchange="updateDatePreview()" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3 py-2.5 text-sm font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
-            <div class="text-[11px] font-mono text-zinc-500 mt-1" id="dateSplitPreview">Year: - | Month: - | Day: -</div>
+            <label class="block text-xs font-semibold text-zinc-300 mb-1.5">日期 (自動拆分 Year / Month / Day)</label>
+            <input type="date" id="fieldDate" required onchange="updateDatePreview()" class="w-full bg-brand-elevated border border-brand-border rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-brand-accent" />
+            <div class="text-[11px] font-mono text-brand-accent/90 mt-1" id="dateSplitPreview">Year: - | Month: - | Day: -</div>
           </div>
         </div>
 
         <!-- Row 2: Time -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-medium text-zinc-400">Time 工作時間</label>
+            <label class="text-xs font-semibold text-zinc-300">Time 工作時間</label>
             <div class="flex items-center gap-3">
-              <button type="button" onclick="openTimePresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+              <button type="button" onclick="openTimePresetManager()" class="text-[11px] text-brand-accent hover:underline font-semibold">
                 管理預設時間
               </button>
               <button type="button" onclick="setFieldValue('fieldTime', '')" class="text-[11px] text-zinc-500 hover:text-zinc-300">留空</button>
             </div>
           </div>
-          <input type="text" id="fieldTime" placeholder="例如：9:00-12:00 或 Overnight (可留空)" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+          <input type="text" id="fieldTime" placeholder="例如：9:00-12:00 或 Overnight (可留空)" class="w-full bg-brand-elevated border border-brand-border rounded-2xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
           <div class="flex flex-wrap gap-1.5 mt-2" id="formTimeChips">
             <!-- Dynamically rendered from customizable time presets -->
           </div>
@@ -260,12 +282,12 @@
         <!-- Row 3: Event -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-medium text-zinc-400">Event 活動 / 客戶名稱</label>
-            <button type="button" onclick="openEventPresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+            <label class="text-xs font-semibold text-zinc-300">Event 活動 / 客戶名稱</label>
+            <button type="button" onclick="openEventPresetManager()" class="text-[11px] text-brand-accent hover:underline font-semibold">
               管理預設活動 / 客戶
             </button>
           </div>
-          <input type="text" id="fieldEvent" required placeholder="輸入活動或客戶名稱" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+          <input type="text" id="fieldEvent" required placeholder="輸入活動或客戶名稱" class="w-full bg-brand-elevated border border-brand-border rounded-2xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
           <div class="flex flex-wrap gap-1.5 mt-2" id="formEventChips">
             <!-- Dynamically rendered from customizable event presets -->
           </div>
@@ -275,12 +297,12 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-medium text-zinc-400">崗位 / 性質 (Event 右欄)</label>
-              <button type="button" onclick="openRolePresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+              <label class="text-xs font-semibold text-zinc-300">崗位 / 性質 (Event 右欄)</label>
+              <button type="button" onclick="openRolePresetManager()" class="text-[11px] text-brand-accent hover:underline font-semibold">
                 管理預設崗位
               </button>
             </div>
-            <input type="text" id="fieldRole" placeholder="Photo / Ass. / 助手..." class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+            <input type="text" id="fieldRole" placeholder="Photo / Ass. / 助手..." class="w-full bg-brand-elevated border border-brand-border rounded-2xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
             <div class="flex flex-wrap gap-1.5 mt-2" id="formRoleChips">
               <!-- Dynamically rendered from customizable role presets -->
             </div>
@@ -288,12 +310,12 @@
 
           <div>
             <div class="flex items-center justify-between mb-1.5">
-              <label class="text-xs font-medium text-zinc-400">合作單位 (Total$ 右欄)</label>
-              <button type="button" onclick="openContractorManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+              <label class="text-xs font-semibold text-zinc-300">合作單位 (Total$ 右欄)</label>
+              <button type="button" onclick="openContractorManager()" class="text-[11px] text-brand-accent hover:underline font-semibold">
                 管理預設單位
               </button>
             </div>
-            <input type="text" id="fieldContractor" placeholder="輸入或點選下方合作單位..." class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+            <input type="text" id="fieldContractor" placeholder="輸入或點選下方合作單位..." class="w-full bg-brand-elevated border border-brand-border rounded-2xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
             <div class="flex flex-wrap gap-1.5 mt-2" id="formContractorChips">
               <!-- Dynamically rendered from customizable presets -->
             </div>
@@ -303,36 +325,36 @@
         <!-- Row 5: Location -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-medium text-zinc-400">Location 地點</label>
+            <label class="text-xs font-semibold text-zinc-300">Location 地點</label>
             <div class="flex items-center gap-3">
-              <button type="button" onclick="openLocationPresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+              <button type="button" onclick="openLocationPresetManager()" class="text-[11px] text-brand-accent hover:underline font-semibold">
                 管理預設地點
               </button>
               <button type="button" onclick="setFieldValue('fieldLocation', '')" class="text-[11px] text-zinc-500 hover:text-zinc-300">留空</button>
             </div>
           </div>
-          <input type="text" id="fieldLocation" placeholder="輸入工作地點 (可留空)" class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+          <input type="text" id="fieldLocation" placeholder="輸入工作地點 (可留空)" class="w-full bg-brand-elevated border border-brand-border rounded-2xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
           <div class="flex flex-wrap gap-1.5 mt-2" id="formLocationChips">
             <!-- Dynamically rendered from customizable location presets -->
           </div>
         </div>
 
         <!-- Row 6: Fee ($), Expenses Calculator & Total$ -->
-        <div class="bg-brand-elevated/60 border border-brand-border rounded-2xl p-4 space-y-4">
+        <div class="bg-brand-elevated/80 border border-brand-border rounded-[24px] p-4 space-y-4">
           <div class="flex items-center justify-between">
-            <span class="text-xs font-bold text-zinc-200">金額與實報實銷計算</span>
+            <span class="text-xs font-extrabold text-white">金額與實報實銷計算</span>
             <span class="text-[11px] text-zinc-400">支援算式如 2800 + $700印卡</span>
           </div>
 
           <div class="grid grid-cols-2 gap-3">
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-medium text-zinc-400">$ 基本工資 / 費用</label>
-                <button type="button" onclick="openFeePresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">
+                <label class="text-xs font-semibold text-zinc-300">$ 基本工資 / 費用</label>
+                <button type="button" onclick="openFeePresetManager()" class="text-[11px] text-brand-accent hover:underline font-semibold">
                   管理預設工資
                 </button>
               </div>
-              <input type="text" id="fieldFee" oninput="recalculateTotal()" placeholder="例如：1000 或 2800 + $700印卡" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2.5 text-sm font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
+              <input type="text" id="fieldFee" oninput="recalculateTotal()" placeholder="例如：1000 或 2800 + $700印卡" class="w-full bg-brand-card border border-brand-border rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
               <div class="flex flex-wrap gap-1.5 mt-1.5" id="formFeeChips">
                 <!-- Dynamically rendered from customizable fee presets -->
               </div>
@@ -340,20 +362,20 @@
 
             <div>
               <div class="flex items-center justify-between mb-1.5">
-                <label class="text-xs font-medium text-brand-accent">Total$ 總金額</label>
+                <label class="text-xs font-bold text-brand-accent">Total$ 總金額</label>
                 <button type="button" onclick="resetTotalOverride()" id="resetOverrideBtn" class="hidden text-[10px] text-zinc-400 underline">恢復自動計算</button>
               </div>
-              <input type="number" step="any" id="fieldTotal" oninput="markTotalManualOverride()" placeholder="自動加總或留空" class="w-full bg-brand-card border border-brand-accent/50 rounded-xl px-3 py-2.5 text-sm font-mono font-bold text-brand-accent placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
-              <div class="text-[11px] text-zinc-500 mt-1.5" id="calcFormulaHint">尚未輸入金額</div>
+              <input type="number" step="any" id="fieldTotal" oninput="markTotalManualOverride()" placeholder="自動加總或留空" class="w-full bg-brand-card border-2 border-brand-accent/60 rounded-2xl px-3.5 py-2.5 text-sm font-mono font-extrabold text-brand-accent placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+              <div class="text-[11px] text-zinc-400 mt-1.5" id="calcFormulaHint">尚未輸入金額</div>
             </div>
           </div>
 
           <!-- Expenses Quick Adder -->
-          <div class="pt-2 border-t border-brand-border/80">
+          <div class="pt-2.5 border-t border-brand-border/80">
             <div class="flex items-center justify-between mb-2">
-              <span class="text-xs font-medium text-zinc-400">實報實銷 / 雜費快捷加入</span>
+              <span class="text-xs font-semibold text-zinc-300">實報實銷 / 雜費快捷加入</span>
               <div class="flex items-center gap-3">
-                <button type="button" onclick="openExpensePresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">管理預設雜費</button>
+                <button type="button" onclick="openExpensePresetManager()" class="text-[11px] text-brand-accent hover:underline font-semibold">管理預設雜費</button>
                 <button type="button" onclick="clearExpenses()" class="text-[11px] text-zinc-500 hover:text-zinc-300">清除雜費</button>
               </div>
             </div>
@@ -364,9 +386,9 @@
 
             <!-- Custom Expense Input -->
             <div class="flex items-center gap-2 mt-2.5">
-              <input type="text" id="customExpLabel" placeholder="項目 (如：泊車/隧道)" class="flex-1 bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
-              <input type="number" id="customExpAmount" placeholder="金額 $" class="w-24 bg-brand-card border border-brand-border rounded-lg px-2.5 py-1.5 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent" />
-              <button type="button" onclick="addCustomExpense()" class="px-3 py-1.5 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 shrink-0">加入</button>
+              <input type="text" id="customExpLabel" placeholder="項目 (如：泊車/隧道)" class="flex-1 bg-brand-card border border-brand-border rounded-full px-3.5 py-1.5 text-xs text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+              <input type="number" id="customExpAmount" placeholder="金額 $" class="w-24 bg-brand-card border border-brand-border rounded-full px-3 py-1.5 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent" />
+              <button type="button" onclick="addCustomExpense()" class="px-3.5 py-1.5 rounded-full bg-brand-accent text-xs font-bold text-zinc-950 shrink-0">加入</button>
             </div>
 
             <!-- Added Expenses Pills -->
@@ -375,12 +397,12 @@
         </div>
 
         <!-- Row 7: Paid Status & Pay Date -->
-        <div class="bg-brand-elevated/60 border border-brand-border rounded-2xl p-4 space-y-3">
+        <div class="bg-brand-elevated/80 border border-brand-border rounded-[24px] p-4 space-y-3">
           <div class="flex items-center justify-between">
-            <label class="text-xs font-bold text-zinc-200">付款狀態 (Paid / Pay date)</label>
-            <div class="flex rounded-lg bg-brand-card p-1 border border-brand-border">
-              <button type="button" id="statusBtnUnpaid" onclick="setPaidStatus(false)" class="px-3 py-1 rounded-md text-xs font-medium transition">未收款</button>
-              <button type="button" id="statusBtnPaid" onclick="setPaidStatus(true)" class="px-3 py-1 rounded-md text-xs font-bold transition">已付款 Paid</button>
+            <label class="text-xs font-extrabold text-white">付款狀態 (Paid / Pay date)</label>
+            <div class="flex rounded-full bg-brand-card p-1 border border-brand-border">
+              <button type="button" id="statusBtnUnpaid" onclick="setPaidStatus(false)" class="px-3.5 py-1 rounded-full text-xs font-medium transition">未收款</button>
+              <button type="button" id="statusBtnPaid" onclick="setPaidStatus(true)" class="px-3.5 py-1 rounded-full text-xs font-bold transition">已付款 Paid</button>
             </div>
           </div>
 
@@ -388,18 +410,18 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <div>
                 <label class="block text-[11px] text-zinc-400 mb-1">選擇付款日期 (Pay date)</label>
-                <input type="date" id="fieldPayDatePicker" onchange="onFormPayDatePicked()" class="w-full bg-brand-card border border-brand-accent/60 rounded-xl px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+                <input type="date" id="fieldPayDatePicker" onchange="onFormPayDatePicked()" class="w-full bg-brand-card border border-brand-accent/60 rounded-2xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-brand-accent" />
               </div>
               <div>
                 <label class="block text-[11px] text-zinc-400 mb-1">Pay date 試算表顯示文字</label>
-                <input type="text" id="fieldPayDateText" placeholder="例如：6/3/2025 或 Paid" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+                <input type="text" id="fieldPayDateText" placeholder="例如：6/3/2025 或 Paid" class="w-full bg-brand-card border border-brand-border rounded-2xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-brand-accent" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
               <div>
                 <label class="block text-[11px] text-zinc-400 mb-1">Paid 欄顯示文字</label>
-                <input type="text" id="fieldPaidText" value="Paid" placeholder="例如：Paid 或 Paid 6/3/2025" class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
+                <input type="text" id="fieldPaidText" value="Paid" placeholder="例如：Paid 或 Paid 6/3/2025" class="w-full bg-brand-card border border-brand-border rounded-2xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-brand-accent" />
               </div>
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" onclick="fillTodayPaidDate()" class="chip-btn text-[11px]">設為今日日期</button>
@@ -412,13 +434,13 @@
         <!-- Row 8: Remark -->
         <div>
           <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-medium text-zinc-400">Remark 備註</label>
+            <label class="text-xs font-semibold text-zinc-300">Remark 備註</label>
             <div class="flex items-center gap-3">
-              <button type="button" onclick="openRemarkPresetManager()" class="text-[11px] text-brand-accent hover:underline font-medium">管理預設備註</button>
+              <button type="button" onclick="openRemarkPresetManager()" class="text-[11px] text-brand-accent hover:underline font-semibold">管理預設備註</button>
               <button type="button" onclick="setFieldValue('fieldRemark', '')" class="text-[11px] text-zinc-500 hover:text-zinc-300">清空</button>
             </div>
           </div>
-          <textarea id="fieldRemark" rows="2" placeholder="雜費明細、代收代付、過數備註等..." class="w-full bg-brand-elevated border border-brand-border rounded-xl px-3.5 py-2.5 text-sm text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-brand-accent"></textarea>
+          <textarea id="fieldRemark" rows="2" placeholder="雜費明細、代收代付、過數備註等..." class="w-full bg-brand-elevated border border-brand-border rounded-2xl px-4 py-2.5 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent"></textarea>
           <div class="flex flex-wrap gap-1.5 mt-2" id="formRemarkChips">
             <!-- Dynamically rendered from customizable remark presets -->
           </div>
@@ -426,7 +448,7 @@
 
         <!-- Submit Buttons -->
         <div class="pt-2 pb-4 flex items-center gap-3">
-          <button type="submit" class="flex-1 py-3.5 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-sm font-bold text-zinc-950 tracking-wide shadow-lg shadow-orange-500/20 active:scale-[0.99] transition">
+          <button type="submit" class="flex-1 py-3.5 rounded-full bg-brand-accent hover:bg-brand-accentHover text-sm font-extrabold text-zinc-950 tracking-wide gold-glow active:scale-[0.99] transition">
             儲存工作記錄
           </button>
         </div>
@@ -436,22 +458,22 @@
 
   <!-- EXPORT / SYNC MODAL -->
   <div id="exportModal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-lg max-h-[90vh] rounded-t-3xl sm:rounded-2xl flex flex-col overflow-hidden shadow-2xl safe-bottom">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-lg max-h-[90vh] rounded-t-[32px] sm:rounded-[28px] flex flex-col overflow-hidden shadow-2xl safe-bottom">
       <div class="px-5 py-4 border-b border-brand-border flex items-center justify-between shrink-0">
         <div>
-          <h3 class="text-base font-bold text-zinc-100">Google 試算表同步與備份</h3>
+          <h3 class="text-base font-extrabold text-white">Google 試算表同步與備份</h3>
           <p class="text-xs text-zinc-400 mt-0.5">目前篩選範圍共 <span id="exportCountLabel" class="text-brand-accent font-mono font-bold">0</span> 筆記錄</p>
         </div>
-        <button onclick="closeExportModal()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">關閉</button>
+        <button onclick="closeExportModal()" class="px-3.5 py-1.5 rounded-full bg-brand-elevated border border-brand-border text-xs font-semibold text-zinc-300">關閉</button>
       </div>
 
       <div class="p-5 space-y-3.5 overflow-y-auto flex-1">
         <!-- Google Sheets Cloud Sync Card -->
-        <div class="bg-brand-elevated/80 border border-emerald-500/40 rounded-2xl p-4 space-y-3">
+        <div class="bg-brand-elevated/90 border border-brand-accent/45 rounded-[24px] p-4 space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center gap-2">
-              <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-              <h4 class="text-sm font-bold text-emerald-300">Google 試算表雲端同步</h4>
+              <span class="w-2.5 h-2.5 rounded-full bg-brand-accent"></span>
+              <h4 class="text-sm font-extrabold text-brand-accent">Google 試算表雲端同步</h4>
             </div>
             <button type="button" onclick="toggleGasGuide()" class="text-[11px] text-zinc-300 hover:text-brand-accent underline">
               設定教學 / 程式碼
@@ -459,14 +481,14 @@
           </div>
 
           <!-- Collapsible Setup Guide -->
-          <div id="gasSetupGuide" class="hidden bg-brand-card border border-brand-border rounded-xl p-3 space-y-2.5 text-xs text-zinc-300">
-            <p class="font-semibold text-zinc-100">3 步連接您的 Google 試算表：</p>
+          <div id="gasSetupGuide" class="hidden bg-brand-card border border-brand-border rounded-2xl p-3.5 space-y-2.5 text-xs text-zinc-300">
+            <p class="font-bold text-white">3 步連接您的 Google 試算表：</p>
             <ol class="list-decimal list-inside space-y-1 text-[11px] text-zinc-400 leading-relaxed">
               <li>開啟您的 Google 試算表 → 點選上方「<span class="text-zinc-200">擴充功能</span>」→「<span class="text-zinc-200">Apps Script</span>」。</li>
               <li>清空原有程式碼並貼上專屬同步腳本，按儲存。</li>
               <li>點選右上角「<span class="text-zinc-200">部署</span>」→「<span class="text-zinc-200">新增部署作業</span>」→ 類型選「<span class="text-zinc-200">網頁應用程式</span>」，存取權設為「<span class="text-brand-accent">所有人</span>」，部署後複製網址貼到下方即可。</li>
             </ol>
-            <button type="button" onclick="copyGoogleAppsScriptCode()" class="w-full py-2 rounded-lg bg-zinc-800 hover:bg-zinc-700 border border-brand-border text-xs font-medium text-brand-accent transition">
+            <button type="button" onclick="copyGoogleAppsScriptCode()" class="w-full py-2 rounded-full bg-zinc-800 hover:bg-zinc-700 border border-brand-border text-xs font-semibold text-brand-accent transition">
               複製 Google Apps Script 程式碼
             </button>
           </div>
@@ -478,15 +500,15 @@
               id="googleSheetWebhookUrl"
               onchange="saveGoogleSheetUrl()"
               placeholder="https://script.google.com/macros/s/.../exec"
-              class="w-full bg-brand-card border border-brand-border rounded-xl px-3 py-2 text-xs font-mono text-zinc-100 placeholder-zinc-600 focus:outline-none focus:border-emerald-400"
+              class="w-full bg-brand-card border border-brand-border rounded-full px-3.5 py-2 text-xs font-mono text-white placeholder-zinc-500 focus:outline-none focus:border-brand-accent"
             />
           </div>
 
           <div class="grid grid-cols-2 gap-2 pt-0.5">
-            <button type="button" id="pushGoogleSheetBtn" onclick="syncPushToGoogleSheet()" class="py-2.5 px-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-zinc-950 transition active:scale-[0.99]">
+            <button type="button" id="pushGoogleSheetBtn" onclick="syncPushToGoogleSheet()" class="py-2.5 px-3 rounded-full bg-brand-accent hover:bg-brand-accentHover text-xs font-extrabold text-zinc-950 transition active:scale-[0.99]">
               上傳同步至 Google Sheet
             </button>
-            <button type="button" id="pullGoogleSheetBtn" onclick="syncPullFromGoogleSheet()" class="py-2.5 px-3 rounded-xl bg-brand-card hover:bg-zinc-800 border border-emerald-500/40 text-xs font-semibold text-emerald-300 transition active:scale-[0.99]">
+            <button type="button" id="pullGoogleSheetBtn" onclick="syncPullFromGoogleSheet()" class="py-2.5 px-3 rounded-full bg-brand-card hover:bg-zinc-800 border border-brand-accent/45 text-xs font-bold text-brand-accent transition active:scale-[0.99]">
               從 Google Sheet 拉取覆蓋
             </button>
           </div>
@@ -494,38 +516,38 @@
         </div>
 
         <!-- TSV Copy -->
-        <button onclick="copyFilteredTSV()" class="w-full text-left p-3.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-accent/40 transition flex items-center justify-between">
+        <button onclick="copyFilteredTSV()" class="w-full text-left p-3.5 rounded-2xl bg-brand-elevated hover:bg-zinc-800 border border-brand-accent/40 transition flex items-center justify-between">
           <div>
             <div class="text-sm font-bold text-brand-accent">一鍵複製試算表列 (TSV)</div>
             <div class="text-xs text-zinc-400 mt-0.5">直接貼上 Google 試算表或 Excel 自動分欄對齊</div>
           </div>
-          <span class="text-xs font-mono text-zinc-300 bg-brand-card px-2.5 py-1 rounded-md border border-brand-border">複製</span>
+          <span class="text-xs font-mono font-bold text-zinc-950 bg-brand-accent px-3 py-1 rounded-full">複製</span>
         </button>
 
         <!-- Plain Text Summary -->
-        <button onclick="copyPlainTextSummary()" class="w-full text-left p-3.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border transition flex items-center justify-between">
+        <button onclick="copyPlainTextSummary()" class="w-full text-left p-3.5 rounded-2xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border transition flex items-center justify-between">
           <div>
-            <div class="text-sm font-semibold text-zinc-100">複製純文字帳務摘要</div>
+            <div class="text-sm font-semibold text-white">複製純文字帳務摘要</div>
             <div class="text-xs text-zinc-400 mt-0.5">適合貼到 WhatsApp 傳送給合作單位或團隊對數</div>
           </div>
-          <span class="text-xs font-mono text-zinc-300 bg-brand-card px-2.5 py-1 rounded-md border border-brand-border">複製</span>
+          <span class="text-xs font-mono text-zinc-200 bg-brand-card px-3 py-1 rounded-full border border-brand-border">複製</span>
         </button>
 
         <!-- CSV Export -->
-        <button onclick="downloadCSV()" class="w-full text-left p-3.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border transition flex items-center justify-between">
+        <button onclick="downloadCSV()" class="w-full text-left p-3.5 rounded-2xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border transition flex items-center justify-between">
           <div>
-            <div class="text-sm font-semibold text-zinc-100">匯出 CSV 試算表檔案</div>
+            <div class="text-sm font-semibold text-white">匯出 CSV 試算表檔案</div>
             <div class="text-xs text-zinc-400 mt-0.5">下載 UTF-8 BOM 格式 .csv 檔（Excel 開啟不亂碼）</div>
           </div>
-          <span class="text-xs font-mono text-zinc-300 bg-brand-card px-2.5 py-1 rounded-md border border-brand-border">下載</span>
+          <span class="text-xs font-mono text-zinc-200 bg-brand-card px-3 py-1 rounded-full border border-brand-border">下載</span>
         </button>
 
         <!-- JSON Backup & Restore -->
         <div class="pt-2 border-t border-brand-border grid grid-cols-2 gap-2.5">
-          <button onclick="downloadJSONBackup()" class="p-3 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 text-center">
+          <button onclick="downloadJSONBackup()" class="p-3 rounded-full bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-semibold text-zinc-200 text-center">
             下載 JSON 完整備份
           </button>
-          <label class="p-3 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 text-center cursor-pointer">
+          <label class="p-3 rounded-full bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-semibold text-zinc-200 text-center cursor-pointer">
             還原 JSON 備份
             <input type="file" accept=".json" onchange="restoreJSONBackup(event)" class="hidden" />
           </label>
@@ -542,37 +564,37 @@
 
   <!-- QUICK PAYMENT DATE MODAL (When clicking Paid toggle on list cards) -->
   <div id="paymentDateModal" class="fixed inset-0 z-[55] hidden bg-black/80 backdrop-blur-sm flex items-end sm:items-center justify-center">
-    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-md rounded-t-3xl sm:rounded-2xl p-5 space-y-4 shadow-2xl safe-bottom">
+    <div class="bg-brand-card border-t sm:border border-brand-border w-full max-w-md rounded-t-[32px] sm:rounded-[28px] p-5 space-y-4 shadow-2xl safe-bottom">
       <div class="flex items-center justify-between border-b border-brand-border pb-3">
         <div>
-          <h3 class="text-base font-bold text-zinc-100" id="payModalTitle">設定付款狀態與日期</h3>
+          <h3 class="text-base font-extrabold text-white" id="payModalTitle">設定付款狀態與日期</h3>
           <p class="text-xs text-zinc-400 mt-0.5 truncate max-w-[260px]" id="payModalSubtitle">記錄詳情</p>
         </div>
-        <button onclick="closePaymentDateModal()" class="px-3 py-1.5 rounded-lg bg-brand-elevated text-xs text-zinc-300">關閉</button>
+        <button onclick="closePaymentDateModal()" class="px-3.5 py-1.5 rounded-full bg-brand-elevated border border-brand-border text-xs font-semibold text-zinc-300">關閉</button>
       </div>
 
       <input type="hidden" id="payModalRecordId" />
 
       <div class="space-y-3">
         <div>
-          <label class="block text-xs font-medium text-zinc-300 mb-1.5">付款日期 (Pay date)</label>
+          <label class="block text-xs font-semibold text-zinc-300 mb-1.5">付款日期 (Pay date)</label>
           <div class="flex items-center gap-2">
-            <input type="date" id="payModalDateInput" class="flex-1 bg-brand-elevated border border-brand-accent/60 rounded-xl px-3.5 py-2.5 text-sm font-mono text-zinc-100 focus:outline-none focus:border-brand-accent" />
-            <button type="button" onclick="setPayModalToday()" class="px-3 py-2.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 shrink-0">
+            <input type="date" id="payModalDateInput" class="flex-1 bg-brand-elevated border border-brand-accent/60 rounded-2xl px-3.5 py-2.5 text-sm font-mono text-white focus:outline-none focus:border-brand-accent" />
+            <button type="button" onclick="setPayModalToday()" class="px-3.5 py-2.5 rounded-full bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-semibold text-brand-accent shrink-0">
               今日
             </button>
           </div>
-          <p class="text-[11px] text-zinc-500 mt-1.5">確認後將自動把 Paid 設為「Paid」，並將所選日期寫入 Pay date 欄。</p>
+          <p class="text-[11px] text-zinc-400 mt-1.5">確認後將自動把 Paid 設為「Paid」，並將所選日期寫入 Pay date 欄。</p>
         </div>
 
         <div class="grid grid-cols-1 gap-2 pt-1">
-          <button type="button" onclick="confirmPaymentWithDate(true)" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-xs font-bold text-zinc-950 tracking-wide transition active:scale-[0.99]">
+          <button type="button" onclick="confirmPaymentWithDate(true)" class="w-full py-3 rounded-full bg-brand-accent hover:bg-brand-accentHover text-xs font-extrabold text-zinc-950 tracking-wide transition active:scale-[0.99] gold-glow">
             確認已付款 (連同所選日期)
           </button>
-          <button type="button" onclick="confirmPaymentWithDate(false)" class="w-full py-2.5 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-200 transition">
+          <button type="button" onclick="confirmPaymentWithDate(false)" class="w-full py-2.5 rounded-full bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-semibold text-zinc-200 transition">
             僅標記為已付款 (不填日期)
           </button>
-          <button type="button" id="payModalMarkUnpaidBtn" onclick="markRecordUnpaidFromModal()" class="hidden w-full py-2.5 rounded-xl bg-red-950/50 hover:bg-red-900/60 border border-red-800/50 text-xs font-medium text-red-300 transition">
+          <button type="button" id="payModalMarkUnpaidBtn" onclick="markRecordUnpaidFromModal()" class="hidden w-full py-2.5 rounded-full bg-red-950/50 hover:bg-red-900/60 border border-red-800/50 text-xs font-semibold text-red-300 transition">
             重設為「未收款」
           </button>
         </div>
@@ -865,16 +887,16 @@
 
   <!-- CONFIRMATION MODAL -->
   <div id="confirmModal" class="fixed inset-0 z-[65] hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-brand-card border border-brand-border w-full max-w-sm rounded-2xl p-5 space-y-4 shadow-2xl">
+    <div class="bg-brand-card border border-brand-border w-full max-w-sm rounded-[28px] p-5 space-y-4 shadow-2xl">
       <div class="space-y-1.5">
-        <h3 class="text-base font-bold text-zinc-100" id="confirmTitle">確認操作</h3>
+        <h3 class="text-base font-extrabold text-white" id="confirmTitle">確認操作</h3>
         <p class="text-xs text-zinc-400 leading-relaxed" id="confirmMessage">確定要執行此操作嗎？</p>
       </div>
       <div class="flex items-center justify-end gap-2.5 pt-2">
-        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-medium text-zinc-300 transition">
+        <button type="button" onclick="closeConfirmModal()" class="px-4 py-2 rounded-full bg-brand-elevated hover:bg-zinc-800 border border-brand-border text-xs font-semibold text-zinc-300 transition">
           取消
         </button>
-        <button type="button" id="confirmActionBtn" class="px-4 py-2 rounded-xl bg-brand-accent hover:bg-brand-accentHover text-xs font-bold text-zinc-950 transition">
+        <button type="button" id="confirmActionBtn" class="px-4 py-2 rounded-full bg-brand-accent hover:bg-brand-accentHover text-xs font-extrabold text-zinc-950 transition">
           確定執行
         </button>
       </div>
@@ -883,8 +905,8 @@
 
   <!-- Toast Notification -->
   <div id="toast" class="fixed top-16 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-all duration-200 transform -translate-y-2">
-    <div class="bg-zinc-900 border border-brand-accent/60 text-zinc-100 px-4 py-2.5 rounded-full shadow-2xl text-xs font-medium tracking-wide flex items-center gap-2">
-      <span class="w-2 h-2 rounded-full bg-brand-accent"></span>
+    <div class="bg-brand-cream border-2 border-brand-accent text-zinc-950 px-4 py-2 rounded-full shadow-2xl text-xs font-bold tracking-wide flex items-center gap-2">
+      <span class="w-2.5 h-2.5 rounded-full bg-brand-accent"></span>
       <span id="toastText">已複製到剪貼簿</span>
     </div>
   </div>
@@ -892,22 +914,24 @@
   <!-- Chip styling utility -->
   <style>
     .chip-btn {
-      padding: 0.35rem 0.65rem;
-      border-radius: 0.5rem;
-      background-color: #121215;
-      border: 1px solid #27272a;
-      color: #d4d4d8;
+      padding: 0.38rem 0.78rem;
+      border-radius: 9999px;
+      background-color: #16181F;
+      border: 1px solid #2C303D;
+      color: #E4E4E7;
       font-size: 0.75rem;
+      font-weight: 500;
       line-height: 1rem;
       transition: all 0.12s ease;
     }
     .chip-btn:hover {
-      border-color: #f97316;
-      color: #ffffff;
+      border-color: #F5B400;
+      color: #F5B400;
     }
     .chip-btn:active {
       transform: scale(0.95);
-      background-color: rgba(249, 115, 22, 0.18);
+      background-color: #F5B400;
+      color: #09090b;
     }
   </style>
 
@@ -1358,10 +1382,10 @@
           <button
             type="button"
             onclick="selectContractorFilter('${escapeHTML(c).replace(/'/g, "\\'")}')"
-            class="shrink-0 px-3 py-1.5 rounded-full text-xs font-medium border transition ${
+            class="shrink-0 px-3.5 py-1.5 rounded-full text-xs border transition ${
               active
-                ? 'bg-brand-accent text-zinc-950 border-brand-accent font-bold'
-                : 'bg-brand-card text-zinc-300 border-brand-border hover:border-zinc-600'
+                ? 'bg-brand-accent text-zinc-950 border-brand-accent font-extrabold shadow-sm'
+                : 'bg-brand-elevated text-zinc-300 border-brand-border hover:border-brand-accent/60 font-medium'
             }"
           >
             ${label}
@@ -1568,8 +1592,8 @@
 
       const unpaidBtn = document.getElementById('unpaidCardBtn');
       const isUnpaidFilter = document.getElementById('filterStatus').value === 'UNPAID';
-      unpaidBtn.classList.toggle('border-brand-accent', isUnpaidFilter);
-      unpaidBtn.classList.toggle('bg-brand-accentSoft', isUnpaidFilter);
+      unpaidBtn.classList.toggle('ring-2', isUnpaidFilter);
+      unpaidBtn.classList.toggle('ring-zinc-950', isUnpaidFilter);
 
       renderRecordsList(list);
     }
@@ -1580,8 +1604,8 @@
 
       if (list.length === 0) {
         container.innerHTML = `
-          <div class="bg-brand-card border border-brand-border rounded-2xl p-8 text-center space-y-2">
-            <p class="text-sm font-medium text-zinc-300">找不到符合條件的工作記錄</p>
+          <div class="bg-brand-card border border-brand-border rounded-[24px] p-8 text-center space-y-2">
+            <p class="text-sm font-bold text-zinc-200">找不到符合條件的工作記錄</p>
             <p class="text-xs text-zinc-500">可嘗試清除篩選條件，或點擊右下角「+」新增工作記錄</p>
           </div>
         `;
@@ -1595,44 +1619,44 @@
         const paidLabel = rec.paidText || rec.payDate || 'Paid';
 
         return `
-          <article class="bg-brand-card border ${paid ? 'border-brand-border' : 'border-brand-accent/35'} rounded-2xl p-4 shadow-md transition hover:border-zinc-700">
+          <article class="bg-brand-card border ${paid ? 'border-brand-border' : 'border-brand-accent/55'} rounded-[24px] p-4 shadow-lg transition hover:border-brand-accent/80 relative overflow-hidden">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0 flex-1" onclick="openFormModal('${escapeHTML(rec.id)}')">
-                <div class="flex items-center flex-wrap gap-1.5 text-xs mb-1">
-                  <span class="font-mono text-zinc-500">#${escapeHTML(rec.no)}</span>
-                  <span class="font-mono font-medium text-zinc-300">${dateStr}</span>
+                <div class="flex items-center flex-wrap gap-1.5 text-xs mb-1.5">
+                  <span class="px-2 py-0.5 rounded-full bg-zinc-950 text-brand-accent font-mono font-bold text-[11px]">#${escapeHTML(rec.no)}</span>
+                  <span class="font-mono font-semibold text-zinc-300">${dateStr}</span>
                   ${rec.time ? `<span class="text-zinc-400">· ${escapeHTML(rec.time)}</span>` : ''}
-                  ${rec.contractor ? `<span class="px-2 py-0.5 rounded-md bg-brand-elevated border border-brand-border text-[11px] font-semibold text-zinc-200">${escapeHTML(rec.contractor)}</span>` : ''}
+                  ${rec.contractor ? `<span class="px-2.5 py-0.5 rounded-full bg-brand-cream text-zinc-950 text-[11px] font-extrabold">${escapeHTML(rec.contractor)}</span>` : ''}
                 </div>
 
-                <h3 class="text-base font-bold text-zinc-100 truncate">
+                <h3 class="text-base font-extrabold text-white truncate">
                   ${escapeHTML(rec.event || '(未填活動名稱)')}
-                  ${rec.role ? `<span class="ml-1.5 text-xs font-medium text-brand-accent">${escapeHTML(rec.role)}</span>` : ''}
+                  ${rec.role ? `<span class="ml-1.5 text-xs font-bold text-brand-accent">${escapeHTML(rec.role)}</span>` : ''}
                 </h3>
 
                 <div class="flex items-center flex-wrap gap-x-3 gap-y-1 text-xs text-zinc-400 mt-1">
                   ${rec.location ? `<span>📍 ${escapeHTML(rec.location)}</span>` : ''}
-                  ${rec.fee ? `<span class="font-mono text-zinc-400">$ ${escapeHTML(rec.fee)}</span>` : ''}
+                  ${rec.fee ? `<span class="font-mono text-zinc-300">$ ${escapeHTML(rec.fee)}</span>` : ''}
                 </div>
 
-                ${rec.remark ? `<p class="text-xs text-zinc-400 bg-brand-elevated/70 rounded-lg px-2.5 py-1.5 mt-2 border border-brand-border/60">${escapeHTML(rec.remark)}</p>` : ''}
+                ${rec.remark ? `<p class="text-xs text-zinc-300 bg-brand-elevated rounded-2xl px-3 py-2 mt-2.5 border border-brand-border/80">${escapeHTML(rec.remark)}</p>` : ''}
               </div>
 
-              <div class="flex flex-col items-end justify-between shrink-0 gap-2">
+              <div class="flex flex-col items-end justify-between shrink-0 gap-2.5">
                 <div class="text-right" onclick="openFormModal('${escapeHTML(rec.id)}')">
-                  <div class="text-base font-mono font-bold ${amt < 0 ? 'text-red-400' : 'text-zinc-100'}">
+                  <div class="text-lg font-mono font-extrabold ${amt < 0 ? 'text-red-400' : 'text-white'}">
                     ${amt !== 0 || rec.total !== null ? formatCurrency(amt) : '-'}
                   </div>
-                  ${rec.total !== null && rec.total !== '' ? `<div class="text-[10px] font-mono text-zinc-500">Total$</div>` : ''}
+                  ${rec.total !== null && rec.total !== '' ? `<div class="text-[10px] font-mono font-bold text-brand-accent uppercase">Total$</div>` : ''}
                 </div>
 
                 <button
                   type="button"
                   onclick="openPaymentDateModal('${escapeHTML(rec.id)}')"
-                  class="px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition active:scale-95 ${
+                  class="px-3 py-1.5 rounded-full text-[11px] font-extrabold transition active:scale-95 ${
                     paid
-                      ? 'bg-emerald-950/60 border-emerald-700/60 text-emerald-300'
-                      : 'bg-brand-elevated border-brand-accent/50 text-brand-accent hover:bg-brand-accentSoft'
+                      ? 'bg-emerald-950/80 border border-emerald-600/60 text-emerald-300'
+                      : 'bg-brand-accent text-zinc-950 hover:bg-brand-accentHover shadow-sm'
                   }"
                 >
                   ${paid ? `✓ ${escapeHTML(paidLabel)}` : '標記已付款'}
@@ -1856,15 +1880,15 @@
       const detailsBox = document.getElementById('paidDetailsBox');
 
       if (paid) {
-        btnPaid.className = 'px-3 py-1 rounded-md text-xs font-bold bg-emerald-500 text-zinc-950 transition';
-        btnUnpaid.className = 'px-3 py-1 rounded-md text-xs font-medium text-zinc-400 transition';
+        btnPaid.className = 'px-3.5 py-1 rounded-full text-xs font-extrabold bg-brand-accent text-zinc-950 transition';
+        btnUnpaid.className = 'px-3.5 py-1 rounded-full text-xs font-medium text-zinc-400 transition';
         detailsBox.classList.remove('hidden');
         if (autoFillToday && !document.getElementById('fieldPayDateText').value) {
           fillTodayPaidDate();
         }
       } else {
-        btnUnpaid.className = 'px-3 py-1 rounded-md text-xs font-bold bg-zinc-700 text-zinc-100 transition';
-        btnPaid.className = 'px-3 py-1 rounded-md text-xs font-medium text-zinc-400 transition';
+        btnUnpaid.className = 'px-3.5 py-1 rounded-full text-xs font-bold bg-zinc-700 text-white transition';
+        btnPaid.className = 'px-3.5 py-1 rounded-full text-xs font-medium text-zinc-400 transition';
         detailsBox.classList.add('hidden');
       }
     }
