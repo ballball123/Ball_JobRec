@@ -986,6 +986,75 @@
       loadRecordsFromStorage();
       loadPresetsFromStorage();
       refreshUI();
+      autoPullFromGoogleSheetOnLoad();
+    }
+
+    async function autoPullFromGoogleSheetOnLoad() {
+      let url = '';
+      try {
+        url = (localStorage.getItem(GOOGLE_SHEET_URL_KEY) || '').trim();
+      } catch (e) {}
+      if (!url) return;
+
+      const statusEl = document.getElementById('googleSyncStatusText');
+      if (statusEl) statusEl.textContent = '開啟時自動從 Google 試算表同步中...';
+
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data && Array.isArray(data.records)) {
+          records = data.records;
+          saveRecordsToStorage();
+
+          let presetsRestored = false;
+          if (data.presets && typeof data.presets === 'object') {
+            if (Array.isArray(data.presets.times)) {
+              timePresets = data.presets.times;
+              saveTimePresetsToStorage();
+            }
+            if (Array.isArray(data.presets.contractors)) {
+              contractorPresets = data.presets.contractors;
+              saveContractorsToStorage();
+            }
+            if (Array.isArray(data.presets.events)) {
+              eventPresets = data.presets.events;
+              saveEventPresetsToStorage();
+            }
+            if (Array.isArray(data.presets.roles)) {
+              rolePresets = data.presets.roles;
+              saveRolePresetsToStorage();
+            }
+            if (Array.isArray(data.presets.locations)) {
+              locationPresets = data.presets.locations;
+              saveLocationPresetsToStorage();
+            }
+            if (Array.isArray(data.presets.fees)) {
+              feePresets = data.presets.fees;
+              saveFeePresetsToStorage();
+            }
+            if (Array.isArray(data.presets.expenses)) {
+              expensePresets = data.presets.expenses;
+              saveExpensePresetsToStorage();
+            }
+            if (Array.isArray(data.presets.remarks)) {
+              remarkPresets = data.presets.remarks;
+              saveRemarkPresetsToStorage();
+            }
+            presetsRestored = true;
+          }
+
+          refreshUI();
+          const nowStr = new Date().toLocaleTimeString('zh-HK', { hour: '2-digit', minute: '2-digit' });
+          if (statusEl) {
+            statusEl.textContent = `✓ 開啟時已自動同步 (${nowStr}，共 ${records.length} 筆記錄${presetsRestored ? '及預設設定' : ''})`;
+          }
+          showToast('已自動從 Google 試算表同步最新資料');
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = '開啟時自動同步失敗（目前顯示手機快取資料）';
+        }
+      }
     }
 
     function loadRecordsFromStorage() {
