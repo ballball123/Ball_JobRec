@@ -413,15 +413,15 @@
                 <input type="date" id="fieldPayDatePicker" onchange="onFormPayDatePicked()" class="w-full bg-brand-card border border-brand-accent/60 rounded-2xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-brand-accent" />
               </div>
               <div>
-                <label class="block text-[11px] text-zinc-400 mb-1">Pay date 試算表顯示文字</label>
-                <input type="text" id="fieldPayDateText" placeholder="例如：6/3/2025 或 Paid" class="w-full bg-brand-card border border-brand-border rounded-2xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-brand-accent" />
+                <label class="block text-[11px] text-zinc-400 mb-1">Paid 欄顯示文字</label>
+                <input type="text" id="fieldPaidText" value="Paid" placeholder="例如：Paid" class="w-full bg-brand-card border border-brand-border rounded-2xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-brand-accent" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 items-end">
               <div>
-                <label class="block text-[11px] text-zinc-400 mb-1">Paid 欄顯示文字</label>
-                <input type="text" id="fieldPaidText" value="Paid" placeholder="例如：Paid 或 Paid 6/3/2025" class="w-full bg-brand-card border border-brand-border rounded-2xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-brand-accent" />
+                <label class="block text-[11px] text-zinc-400 mb-1">Pay date 欄顯示文字</label>
+                <input type="text" id="fieldPayDateText" placeholder="例如：Paid 6/3/2025 或 6/3/2025" class="w-full bg-brand-card border border-brand-border rounded-2xl px-3.5 py-2 text-xs font-mono text-white focus:outline-none focus:border-brand-accent" />
               </div>
               <div class="flex flex-wrap gap-1.5">
                 <button type="button" onclick="fillTodayPaidDate()" class="chip-btn text-[11px]">設為今日日期</button>
@@ -975,11 +975,11 @@
     const DEFAULT_LOCATIONS = ['尖沙咀', '啟德', '銅鑼灣', '沙田馬場', '半島', 'PP', 'WM', 'Crowne Plaza', 'CU'];
 
     const SAMPLE_RECORDS = [
-      { id: 'rec_1', no: 1, year: 2024, month: 1, day: 24, time: 'Overnight', event: 'loccitane', role: 'Ass.', location: 'PP', fee: '2000', total: null, contractor: '維', paidText: '', payDate: 'Paid', remark: '' },
-      { id: 'rec_2', no: 2, year: 2024, month: 1, day: 31, time: '8:00-23:00', event: 'loccitane', role: 'Ass.', location: 'PP', fee: '2000', total: null, contractor: '維', paidText: '', payDate: 'Paid', remark: '泊車$320 隧道$20' },
+      { id: 'rec_1', no: 1, year: 2024, month: 1, day: 24, time: 'Overnight', event: 'loccitane', role: 'Ass.', location: 'PP', fee: '2000', total: null, contractor: '維', paidText: 'Paid', payDate: '', remark: '' },
+      { id: 'rec_2', no: 2, year: 2024, month: 1, day: 31, time: '8:00-23:00', event: 'loccitane', role: 'Ass.', location: 'PP', fee: '2000', total: null, contractor: '維', paidText: 'Paid', payDate: '泊車$320 隧道$20', remark: '' },
       { id: 'rec_9', no: 9, year: 2024, month: 3, day: 6, time: '', event: 'PCCW Event', role: 'Photo', location: 'WM', fee: '', total: null, contractor: 'CLOK', paidText: '', payDate: '', remark: '' },
-      { id: 'rec_11', no: 11, year: 2024, month: 3, day: 12, time: '9:00-12:00', event: '屋宇處', role: 'Ass.', location: '', fee: '1000', total: 1112, contractor: 'Long', paidText: '', payDate: 'Paid', remark: '停車場 $42 隧道$40 +車場$30' },
-      { id: 'rec_27', no: 27, year: 2024, month: 8, day: 22, time: '9:00-12:00', event: '屋宇處-大埔', role: 'Ass.', location: '', fee: '1000', total: 1057, contractor: 'Long', paidText: 'Paid 6/3/2025', payDate: 'Paid', remark: '隧道$20 +$20隧道 車場$17 上樓' },
+      { id: 'rec_11', no: 11, year: 2024, month: 3, day: 12, time: '9:00-12:00', event: '屋宇處', role: 'Ass.', location: '', fee: '1000', total: 1112, contractor: 'Long', paidText: 'Paid', payDate: '', remark: '停車場 $42 隧道$40 +車場$30' },
+      { id: 'rec_27', no: 27, year: 2024, month: 8, day: 22, time: '9:00-12:00', event: '屋宇處-大埔', role: 'Ass.', location: '', fee: '1000', total: 1057, contractor: 'Long', paidText: 'Paid', payDate: 'Paid 6/3/2025', remark: '隧道$20 +$20隧道 車場$17 上樓' },
       { id: 'rec_30', no: 30, year: 2024, month: 11, day: 11, time: '', event: '古巨基 結婚週年', role: '晒相', location: '半島', fee: '2800 + $700印卡', total: 3500, contractor: 'CLOK', paidText: '', payDate: '', remark: '' },
       { id: 'rec_31', no: 31, year: 2024, month: 12, day: 18, time: '', event: '過數一萬', role: '', location: '', fee: '', total: -10000, contractor: 'CLOK', paidText: '', payDate: '', remark: '-10000，過數一萬2024-12-18' },
       { id: 'rec_33', no: 33, year: 2025, month: 5, day: 17, time: '', event: 'Half Day Wedding', role: 'Standard', location: '', fee: '', total: 2160, contractor: 'CLOK', paidText: '', payDate: '', remark: '6:00am + Taxi 160' },
@@ -1327,9 +1327,9 @@
     }
 
     function isRecordPaid(rec) {
-      const p1 = String(rec.paidText || '').toLowerCase();
-      const p2 = String(rec.payDate || '').toLowerCase();
-      return p1.includes('paid') || p2.includes('paid') || Boolean(rec.payDate && rec.payDate.trim() !== '');
+      const p1 = String(rec.paidText || '').trim().toLowerCase();
+      const p2 = String(rec.payDate || '').trim().toLowerCase();
+      return p1 === 'paid' || p1.includes('paid') || p2.includes('paid') || (p2 !== '' && /\d/.test(p2));
     }
 
     function formatCurrency(num) {
@@ -1616,7 +1616,7 @@
         const paid = isRecordPaid(rec);
         const amt = getEffectiveAmount(rec);
         const dateStr = `${rec.year}/${String(rec.month).padStart(2, '0')}/${String(rec.day).padStart(2, '0')}`;
-        const paidLabel = rec.paidText || rec.payDate || 'Paid';
+        const paidLabel = (rec.payDate && rec.payDate.trim()) ? rec.payDate.trim() : (rec.paidText && rec.paidText.trim() ? rec.paidText.trim() : 'Paid');
 
         return `
           <article class="bg-brand-card border ${paid ? 'border-brand-border' : 'border-brand-accent/55'} rounded-[24px] p-4 shadow-lg transition hover:border-brand-accent/80 relative overflow-hidden">
@@ -1707,7 +1707,7 @@
 
         const paid = isRecordPaid(rec);
         setPaidStatus(paid, false);
-        document.getElementById('fieldPaidText').value = rec.paidText || '';
+        document.getElementById('fieldPaidText').value = rec.paidText || (paid ? 'Paid' : '');
         document.getElementById('fieldPayDateText').value = rec.payDate || '';
         document.getElementById('fieldPayDatePicker').value = '';
       } else {
@@ -1904,14 +1904,14 @@
       const pickerVal = document.getElementById('fieldPayDatePicker').value;
       if (!pickerVal) return;
       const formatted = formatSheetDate(pickerVal);
-      document.getElementById('fieldPayDateText').value = 'Paid';
-      document.getElementById('fieldPaidText').value = `Paid ${formatted}`;
+      document.getElementById('fieldPaidText').value = 'Paid';
+      document.getElementById('fieldPayDateText').value = `Paid ${formatted}`;
     }
 
     function clearFormPayDate() {
       document.getElementById('fieldPayDatePicker').value = '';
-      document.getElementById('fieldPaidText').value = '';
-      document.getElementById('fieldPayDateText').value = 'Paid';
+      document.getElementById('fieldPaidText').value = 'Paid';
+      document.getElementById('fieldPayDateText').value = '';
     }
 
     function saveRecord(event) {
@@ -1926,8 +1926,8 @@
       let paidText = '';
       let payDate = '';
       if (formIsPaid) {
-        paidText = document.getElementById('fieldPaidText').value.trim();
-        payDate = document.getElementById('fieldPayDateText').value.trim() || 'Paid';
+        paidText = document.getElementById('fieldPaidText').value.trim() || 'Paid';
+        payDate = document.getElementById('fieldPayDateText').value.trim();
       }
 
       const payload = {
@@ -1996,11 +1996,11 @@
       if (includeDate) {
         const picked = document.getElementById('payModalDateInput').value;
         const formatted = formatSheetDate(picked);
-        rec.paidText = formatted ? `Paid ${formatted}` : 'Paid';
-        rec.payDate = 'Paid';
+        rec.paidText = 'Paid';
+        rec.payDate = formatted ? `Paid ${formatted}` : '';
       } else {
-        rec.paidText = '';
-        rec.payDate = 'Paid';
+        rec.paidText = 'Paid';
+        rec.payDate = '';
       }
 
       saveRecordsToStorage();
@@ -2565,8 +2565,17 @@
     }
 
     function copyGoogleAppsScriptCode() {
-      const gasCode = `function doGet(e) {
+      const gasCode = `function formatCell(val, tz) {
+  if (val === '' || val === null || val === undefined) return '';
+  if (val instanceof Date) {
+    return Utilities.formatDate(val, tz, 'd/M/yyyy');
+  }
+  return String(val);
+}
+
+function doGet(e) {
   var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var tz = ss.getSpreadsheetTimeZone() || 'Asia/Hong_Kong';
   var sheet = ss.getSheets()[0];
   var rows = sheet.getDataRange().getValues();
   var records = [];
@@ -2579,16 +2588,16 @@
       year: Number(r[1]) || 2025,
       month: Number(r[2]) || 1,
       day: Number(r[3]) || 1,
-      time: String(r[4] || ''),
-      event: String(r[5] || ''),
-      role: String(r[6] || ''),
-      location: String(r[7] || ''),
-      fee: String(r[8] || ''),
+      time: formatCell(r[4], tz),
+      event: formatCell(r[5], tz),
+      role: formatCell(r[6], tz),
+      location: formatCell(r[7], tz),
+      fee: formatCell(r[8], tz),
       total: r[9] === '' || r[9] === null ? null : Number(r[9]),
-      contractor: String(r[10] || ''),
-      paidText: String(r[11] || ''),
-      payDate: String(r[12] || ''),
-      remark: String(r[13] || '')
+      contractor: formatCell(r[10], tz),
+      paidText: formatCell(r[11], tz),
+      payDate: formatCell(r[12], tz),
+      remark: formatCell(r[13], tz)
     });
   }
   var presets = null;
