@@ -515,15 +515,6 @@
           <div id="googleSyncStatusText" class="text-[11px] text-zinc-400"></div>
         </div>
 
-        <!-- TSV Copy -->
-        <button onclick="copyFilteredTSV()" class="w-full text-left p-3.5 rounded-2xl bg-brand-elevated hover:bg-zinc-800 border border-brand-accent/40 transition flex items-center justify-between">
-          <div>
-            <div class="text-sm font-bold text-brand-accent">一鍵複製試算表列 (TSV)</div>
-            <div class="text-xs text-zinc-400 mt-0.5">直接貼上 Google 試算表或 Excel 自動分欄對齊</div>
-          </div>
-          <span class="text-xs font-mono font-bold text-zinc-950 bg-brand-accent px-3 py-1 rounded-full">複製</span>
-        </button>
-
         <!-- Plain Text Summary -->
         <button onclick="copyPlainTextSummary()" class="w-full text-left p-3.5 rounded-2xl bg-brand-elevated hover:bg-zinc-800 border border-brand-border transition flex items-center justify-between">
           <div>
@@ -2787,8 +2778,8 @@ function doPost(e) {
       const lines = list.map(r => {
         const amt = getEffectiveAmount(r);
         sum += amt;
-        const status = isRecordPaid(r) ? 'Paid' : 'Pending';
-        return `${r.year}/${r.month}/${r.day} | ${r.event} (${r.role || '-'}) | ${formatCurrency(amt)} [${status}]`;
+        const statusTag = isRecordPaid(r) ? ' [Paid]' : '';
+        return `${r.year}/${r.month}/${r.day} | ${r.event} (${r.role || '-'}) | ${formatCurrency(amt)}${statusTag}`;
       });
       lines.push(`\n合計 (${list.length} 單): ${formatCurrency(sum)}`);
       copyTextToClipboard(lines.join('\n'), '已複製純文字帳務摘要');
